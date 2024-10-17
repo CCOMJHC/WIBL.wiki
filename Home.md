@@ -15,7 +15,7 @@ The capture hardware has six essential components:
 * An [RS-422](https://en.wikipedia.org/wiki/RS-422) transceiver and opto-isolators to provide the physical layer interface to the NMEA0183 bus.
 * A WiFi interface for communication with the logger, and transfer of data.
 
-[Multiple implementations](Hardware Implementations) of this design are possible.
+[Multiple implementations](Hardware-Implementations) of this design are possible.
 
 ## Firmware
 
