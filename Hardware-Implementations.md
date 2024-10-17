@@ -24,7 +24,7 @@ The implementation uses the standard CAN bus interface on GPIO16 (TX) and GPIO17
 
 ## RS-422 Bus Interface
 
-The implementation uses UART1 and UART2 for the two receive channels, which are mapped to GPIO34 (RX1) and GPIO35 (RX2).  The TX side is generally not used, but can be useful for making a [hardware data simulator](Hardware Simulator), and the two channels are mapped to GPIO18 (TX1) and GPIO19 (TX2).
+The implementation uses UART1 and UART2 for the two receive channels, which are mapped to GPIO34 (RX1) and GPIO35 (RX2).  The TX side is generally not used, but can be useful for making a [hardware data simulator](Hardware-Simulator), and the two channels are mapped to GPIO18 (TX1) and GPIO19 (TX2).
 
 ## LSM6DS3 IMU Interface
 
