@@ -78,7 +78,7 @@ The Datalogger shield automatically taps into the hardware SPI interface present
 
 # Test Environment
 
-In order to test logging NMEA data, a simple transmitter of NMEA2000 and NMEA0183 data can be constructed by re-flashing a WIBL logger with [new firmware](Hardware Simulator).
+In order to test logging NMEA data, a simple transmitter of NMEA2000 and NMEA0183 data can be constructed by re-flashing a WIBL logger with [new firmware](Hardware-Simulator).
 
 # Integrated Boards
 
