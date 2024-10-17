@@ -2,7 +2,7 @@
 
 There is intentionally no mechanism on the logger to read and parse the data files being recorded.  Memory space on the logger is limited, and therefore adding more code to translate the files on-board is not advisable.  Instead, a Python script is available in the repository to read and translate the files.
 
-This is implemented as a library file (`wibl-python/wibl/core/logger_file.py`) that reads the [data packets](Binary Data Format) and translates them into Python classes, and a simple driver script (`wibl-python/wibl/cmd/parse_wibl_file.py`) that shows how to drive it (this is a sub-command of the main [WIBL Multitool](WIBLMultitool)).  Data from a variety of other loggers can be converted into WIBL format using [LogConvert](Log-Convert), and then translated, examined, or uploaded to [AWS for processing](Cloud-Processing-Setup).
+This is implemented as a library file (`wibl-python/wibl/core/logger_file.py`) that reads the [data packets](Binary-Data-Format) and translates them into Python classes, and a simple driver script (`wibl-python/wibl/cmd/parse_wibl_file.py`) that shows how to drive it (this is a sub-command of the main [WIBL Multitool](WIBLMultitool)).  Data from a variety of other loggers can be converted into WIBL format using [LogConvert](Log-Convert), and then translated, examined, or uploaded to [AWS for processing](Cloud-Processing-Setup).
 
 # Library Component
 
