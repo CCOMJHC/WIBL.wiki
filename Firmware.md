@@ -238,7 +238,7 @@ IMU Patch | 28 | 2 | IMU logger patch version.
 
 so that it can always be read in the same way, independent of serialiser version.  The public interface to serialisation, `Serialiser::Process()`, rejects any attempt to write a packet with this ID; the private interface, `Serialiser::rawProcess()` does not do this check.  Users should therefore read the first packet to understand the version of serialiser and loggers that are being used, and then adapt reading appropriately.
 
-The serialisation module also writes a Metadata (ID 12) packet, followed by a Setup (18) packet, into the log file.  See the [binary data format](Binary Data Format) description for more details.
+The serialisation module also writes a Metadata (ID 12) packet, followed by a Setup (18) packet, into the log file.  See the [binary data format](Binary-Data-Format) description for more details.
 
 To avoid undue complexity (and time), the file is always serialised in the endianness of the host microcontroller.  This can be automatically detected if required through the serialiser version packet, where the length word is always set to 22 bytes.
 
@@ -256,7 +256,7 @@ This is resolved using conditional compiles in the source of `LogManager.cpp`.
 
 ## Arduino Due Implementation
 
-The Arduino Due standard library is used.  In the [reference implementation](Hardware Implementations), the data logger shield provides a link from the hardware SPI on the ICSP port to the SD card; the chip select GPIO is specified in `LoggerSource.ino`.
+The Arduino Due standard library is used.  In the [reference implementation](Hardware-Implementations), the data logger shield provides a link from the hardware SPI on the ICSP port to the SD card; the chip select GPIO is specified in `LoggerSource.ino`.
 
 # WiFi Support
 
