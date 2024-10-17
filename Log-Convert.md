@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Although the code here is primarily intended to support the Wireless Inexpensive Bathymetry Logger (WIBL) implementation, other data loggers are often used to collect Volunteer Bathymetric Information.  In order to take advantage of the [Cloud Processing](Cloud Processing Setup) code available through this project, however, these formats have to be converted into [WIBL Binary Format](Binary Data Format) in order to be processed for timestamp, etc.  The `logconvert` code can be used for this purpose.
+Although the code here is primarily intended to support the Wireless Inexpensive Bathymetry Logger (WIBL) implementation, other data loggers are often used to collect Volunteer Bathymetric Information.  In order to take advantage of the [Cloud Processing](Cloud-Processing-Setup) code available through this project, however, these formats have to be converted into [WIBL Binary Format](Binary-Data-Format) in order to be processed for timestamp, etc.  The `logconvert` code can be used for this purpose.
 
 ## Formats Supported
 
