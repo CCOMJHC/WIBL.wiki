@@ -2,7 +2,7 @@
 
 There is intentionally no mechanism on the logger to read and parse the data files being recorded.  Memory space on the logger is limited, and therefore adding more code to translate the files on-board is not advisable.  Instead, a Python script is available in the repository to read and translate the files.
 
-This is implemented as a library file (`wibl-python/wibl/core/logger_file.py`) that reads the [data packets](Binary Data Format) and translates them into Python classes, and a simple driver script (`wibl-python/wibl/cmd/parse_wibl_file.py`) that shows how to drive it (this is a sub-command of the main [WIBL Multitool](WIBLMultitool)).  Data from a variety of other loggers can be converted into WIBL format using [LogConvert](Log Convert), and then translated, examined, or uploaded to [AWS for processing](Cloud Processing Setup).
+This is implemented as a library file (`wibl-python/wibl/core/logger_file.py`) that reads the [data packets](Binary Data Format) and translates them into Python classes, and a simple driver script (`wibl-python/wibl/cmd/parse_wibl_file.py`) that shows how to drive it (this is a sub-command of the main [WIBL Multitool](WIBLMultitool)).  Data from a variety of other loggers can be converted into WIBL format using [LogConvert](Log-Convert), and then translated, examined, or uploaded to [AWS for processing](Cloud-Processing-Setup).
 
 # Library Component
 
@@ -12,7 +12,7 @@ The `logger_file.py` script is intended to be `import`ed by other code, and prov
 
 The core model is of a base class (`DataPacket`) from which all other packets are derived, and which also stores the timestamp information for the packet (which is common to all packets).  Each known packet type is a sub-class that contains the information for the specific packet.
 
-All packets support a `name()` method that reports a human-readable name for the packet (e.g., 'SystemTime', or 'Depth'), an `id()` method to provide their numerical recognition code, and a `__str__()` method to generate a string human-readable transcription of the packet (which includes the timestamp).  All packets are therefore stream-able.  Currently, the human-readable transcriptions convert SI units into more practical measures (e.g., temperatures in Kelvin are translated into degrees Celsius), but does not attempt to translate the code values for things like GNSS receiver type, temperature source, etc.  Details of these can be found [here](Library Types).
+All packets support a `name()` method that reports a human-readable name for the packet (e.g., 'SystemTime', or 'Depth'), an `id()` method to provide their numerical recognition code, and a `__str__()` method to generate a string human-readable transcription of the packet (which includes the timestamp).  All packets are therefore stream-able.  Currently, the human-readable transcriptions convert SI units into more practical measures (e.g., temperatures in Kelvin are translated into degrees Celsius), but does not attempt to translate the code values for things like GNSS receiver type, temperature source, etc.  Details of these can be found [here](Library-Types).
 
 Reading the file is handled by instantiating a `PacketFactory` object, and providing the file from which to read the data.  It is assumed that the file is opened in binary format, and Very Bad Things will happen if this is not the case.  Unknown packets are reported with a printed error message, and a return of `None`.
 
