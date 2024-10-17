@@ -37,7 +37,7 @@ The packets included are:
     9.  `imu_major`: Major version information for the IMU writer (uint16)
     10.  `imu_minor`: Minor version information for the IMU writer (uint16)
     11.  `imu_patch`: Patch/Build version information for the IMU writer (uint16)
-2.  ID 1: System Time.  This is the GNSS-based time (hopefully) at the source (data types for `data_source` lookup are [here](Library Types)).  Supports:
+2.  ID 1: System Time.  This is the GNSS-based time (hopefully) at the source (data types for `data_source` lookup are [here](Library-Types)).  Supports:
     1.  `date`: packet days elapsed since 1970-01-01 (uint16)
     2.  `timestamp`: packet seconds since midnight (double)
     3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
