@@ -19,13 +19,13 @@ The capture hardware has six essential components:
 
 ## Firmware
 
-The [firmware](Firmware) used in the logger monitors the input buses, records data in a series of [binary format files](Binary Data Format), and allows interaction from the outside for debugging, inspection, and data off-load purposes.
+The [firmware](Firmware) used in the logger monitors the input buses, records data in a series of [binary format files](Binary-Data-Format), and allows interaction from the outside for debugging, inspection, and data off-load purposes.
 
 The firmware is written in C++ using the [NMEA2000 library](https://github.com/ttlappalainen/NMEA2000), the appropriate adapter for the hardware implementation, e.g., [ESP32 CAN](https://github.com/ttlappalainen/NMEA2000_esp32) or [Arduino Due CAN](https://github.com/ttlappalainen/NMEA2000_due), and the Arduino support for the microcontroller (e.g., [ESP32 Core](https://github.com/espressif/arduino-esp32)).  Other requirements may be necessary for some implementations (e.g., the [Adafruit Bluefruit library](https://github.com/adafruit/Adafruit_BluefruitLE_nRF51) for [SPI](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface)-based Bluetooth connectivity where the microcontroller has no native support).
 
 ## Data Parser
 
-The firmware stores the data captured from the bus as a binary data packet on the attached SD card in order to reduce the overhead of storing data.  Once transferred, a [Python](https://www.python.org/) [parser script](Data File Parser) is available to read and reconstitute the data on the command line (and as an import-able library), and can also be used to write or transcribe the binary data files (allowing it to be used to translate other formats into the one used here).
+The firmware stores the data captured from the bus as a binary data packet on the attached SD card in order to reduce the overhead of storing data.  Once transferred, a [Python](https://www.python.org/) [parser script](Data-File-Parser) is available to read and reconstitute the data on the command line (and as an import-able library), and can also be used to write or transcribe the binary data files (allowing it to be used to translate other formats into the one used here).
 
 ## Desktop GUI Tool
 
@@ -33,7 +33,7 @@ The logger hardware is usually accessed for programming with the firmware, or de
 
 ## Cloud Processing
 
-The concept of operations for the logger is to process the data in the cloud, and to allow for direct submission to the IHO [Data Center for Digital Bathymetry](https://www.ngdc.noaa.gov/iho/).  The repository has an implementation using [AWS](https://en.wikipedia.org/wiki/Amazon_Web_Services) [Lambda](https://en.wikipedia.org/wiki/AWS_Lambda), the setup for which is described [here](Cloud Processing Setup).
+The concept of operations for the logger is to process the data in the cloud, and to allow for direct submission to the IHO [Data Center for Digital Bathymetry](https://www.ngdc.noaa.gov/iho/).  The repository has an implementation using [AWS](https://en.wikipedia.org/wiki/Amazon_Web_Services) [Lambda](https://en.wikipedia.org/wiki/AWS_Lambda), the setup for which is described [here](Cloud-Processing-Setup).
 
 ## Local Processing Tools
 
