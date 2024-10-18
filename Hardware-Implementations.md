@@ -10,13 +10,13 @@ The primary design for deployment of a low-cost logger uses an [ESP-WROOM-32](ht
 
 The simplest version of this can be done with a simple breakout module and external discrete components:
 
-![ESP32_Implementation.jpg](https://bitbucket.org/repo/Lr68yLK/images/2203688016-ESP32_Implementation.jpg)
+![ESP32_Implementation.jpg](assets/HardwareImplementation-ESP32DevBoard.jpg)
 
 although the more sophisticated WIBL (Wireless Inexpensive Bathymetry Logger) integrated version of the design:
 
 ![WIBL_Implementation.jpg](assets/WIBL-2.3-Assembled.jpg)
 
-is generally preferred, and is described in detail here.  [Manufacturing information](Manufacturing) for the latest version of WIBL, including Eagle schematic, board layout, bill of materials, and pick-n-place positions, suitable for production through [JLCPCB](https://www.jlcpcb.com) are provided in the repository's downloads section.
+is generally preferred, and is described in detail here.  [Manufacturing information](Manufacturing) for the latest version of WIBL, including schematic, board layout, bill of materials, and pick-n-place positions, suitable for production through [JLCPCB](https://www.jlcpcb.com) are provided on the project's [website](https://wibl.ccom.unh.edu/pages/downloads.html).
 
 ## CAN Bus Interface
 
@@ -51,7 +51,9 @@ By default, the firmware assumes that the red, green, and blue LEDs will be pres
 
 For development, the better-developed Arduino Due platform was used, along with an [Adafruit Datalogger Shield](https://www.adafruit.com/product/1141) to provide the SD card interface, and the [Adafruit Bluefruit SPI friend](https://www.adafruit.com/product/2633) for Bluetooth LE connectivity.  The Due has a native CAN bus controller, and uses the [MCP2562](https://www.microchip.com/wwwproducts/en/MCP2562) chip for a CAN transceiver.
 
-![ArduinoDue_Implementation.jpg](https://bitbucket.org/repo/Lr68yLK/images/2006653268-ArduinoDue_Implementation.jpg)
+![ArduinoDue_Implementation.jpg](assets/HardwareImplementation-ArduinoDueDevBoard.jpg)
+
+Note that BlueTooth is not used in hardware versions 2.0 and above.
 
 ## Bluefruit Module Interface
 
@@ -86,9 +88,9 @@ In order to test logging NMEA data, a simple transmitter of NMEA2000 and NMEA018
 
 A number of different approaches to manufacturing have been tested.  Initially, a "plug in module" version of the board was facilitated by building a PCB through [OSH Park](https://oshpark.com), who aggregate small-run PCBs into panels and then have the panel fabricated through a partner fab.  The resulting board:
 
-![IMG_0014.jpg](https://bitbucket.org/repo/Lr68yLK/images/2224805402-IMG_0014.jpg)
+![IMG_0014.jpg](assets/HardwareImplementation-OSHPark_Boards.jpg)
 
-is designed to be used with through-hole components and sub-modules (e.g., the SD card), making assembly a lot simpler (although a little less dense).  This system, built from a version of [this schematic](https://bitbucket.org/ccomjhc/wibl/src/master/Hardware/projects/DevBoardDemonstrator/ESP32-DevBoard-Prototype.sch), contains slightly more hardware than would be required for a standard data logger, and provides for fully-isolated transmit and receive channels for the RS-422 data, allowing the system to be used as a data generator in addition to a data logger.  RS-422 interface is by miniature screw terminals (right hand side), while NMEA2000 interface is via the standard male plug (top left), with optional termination and cable-shield to ground via pin headers.
+is designed to be used with through-hole components and sub-modules (e.g., the SD card), making assembly a lot simpler (although a little less dense).  This system, built from a version of [this schematic](https://github.com/CCOMJHC/WIBL/blob/main/Hardware/projects/DevBoardDemonstrator/ESP32-DevBoard-Prototype.sch), contains slightly more hardware than would be required for a standard data logger, and provides for fully-isolated transmit and receive channels for the RS-422 data, allowing the system to be used as a data generator in addition to a data logger.  RS-422 interface is by miniature screw terminals (right hand side), while NMEA2000 interface is via the standard male plug (top left), with optional termination and cable-shield to ground via pin headers.
 
 The board is populated in height order:
 
@@ -120,7 +122,7 @@ The SD card module can be added at any point.  Fitting the ESP32 module into the
 
 A [CCOM](https://ccom.unh.edu) [Industrial Partner](https://ccom.unh.edu/partners), SeaID, has committed to building a commercially supported low-cost logger, called NEMO-30:
 
-![SeaID-Nemo30-Annotations-small.jpg](https://bitbucket.org/repo/Lr68yLK/images/3012076078-SeaID-Nemo30-Annotations-small.jpg)
+![SeaID-Nemo30-Annotations-small.jpg](assets/HardwareImplementation-SeaID_NEMO30.jpg)
 
 For details, contact [SeaID](<mailto:kenneth@sea-id.org>).
 
@@ -130,13 +132,13 @@ Assembling boards by hand can be difficult and time consuming, and a number of f
 
 ![WIBL Board Version 2.4.1](assets/WIBL-2.4.1-Assembled.jpg)
 
-integrates all of the components for the board, as detailled above.  Note that the board shown, v 2.4.1, is designed to allow the use of a DIP version of the RS-422 transceiver (top left in image), rather than an SMD version, which can be hard to procure for manufacturing.  The v 2.3.1 board has the configuration for SMD.  All manufacturing files are available in the repository [downloads section](https://bitbucket.org/ccomjhc/wibl/downloads/).
+integrates all of the components for the board, as detailled above.  Note that the board shown, v 2.4.1, is designed to allow the use of a DIP version of the RS-422 transceiver (top left in image), rather than an SMD version, which can be hard to procure for manufacturing.  The v 2.3.1 board has the configuration for SMD.  All manufacturing files are available in the project [website](https://wibl.ccom.unh.edu/pages/downloads.html).
 
-A switch-mode power supply is used to transform down from the nominal 12V input to 5V, and an LDO is then used to generate the 3.3V power supply for the ESP32, SD card, etc.  The board is based on [this schematic](https://bitbucket.org/ccomjhc/wibl/src/master/Hardware/projects/WIBL.sch), and [this PCB layout](https://bitbucket.org/ccomjhc/wibl/src/master/Hardware/projects/WIBL.brd).  Board manufacturing files (Bill of Materials, Pick and Place) are also provided in the repository [downloads section](https://bitbucket.org/ccomjhc/wibl/downloads/), along with Gerbers, formatted for construction at [JLCPCB](https://jlcpcb.com).
+A switch-mode power supply is used to transform down from the nominal 12V input to 5V, and an LDO is then used to generate the 3.3V power supply for the ESP32, SD card, etc.  The board is based on [this schematic](https://github.com/CCOMJHC/WIBL/blob/main/Hardware/projects/WIBL.sch), and [this PCB layout](https://github.com/CCOMJHC/WIBL/blob/main/Hardware/projects/WIBL.brd).  Board manufacturing files (Bill of Materials, Pick and Place) are also provided in the project [website](https://wibl.ccom.unh.edu/pages/downloads.html), along with Gerbers, formatted for construction at [JLCPCB](https://jlcpcb.com).
 
 There are many possible ways to encapsulate the board so that it can be taken into the field.  The initial implementation for NMEA0183 used an IP65 enclosure to provide a measure of protection from the environment:
 
-![2021-08-03_WIBL_EnclosureCompleted.jpg](https://bitbucket.org/repo/Lr68yLK/images/4190090212-2021-08-03_WIBL_EnclosureCompleted.jpg)
+![2021-08-03_WIBL_EnclosureCompleted.jpg](assets/HardwareImplementation-IP65Enclosure.jpg)
 
 The data wiring for the NMEA0183 is Cat-6 Ethernet unshielded twisted pair, using one pair for each receive and transmit channel.  The colour-coding is arbitrary, but the current implementation is:
 

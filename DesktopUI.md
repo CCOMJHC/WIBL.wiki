@@ -16,6 +16,8 @@ Although the primary development interface for the WIBL logger is typically a UA
 
 Note that since firmware 1.4.0, the logger has a compiled-in configuration that will turn on web server by default with a well-known SSID and password; see `LoggerFirmware/src/boot_config.json` and the `LoggerFirmware/src/json2cstring.py` code to convert this into the form required for the `LoggerFirmware/src/Configuration.cpp` code.
 
+(Note that since firmware 1.5.0, the logger runs its own internal website which will provide JavaScript to the browser to carry out most of the functionality that the Desktop GUI provides.  Since the website is the dominant interface for field use, it tends to be updated first, and the Desktop GUI follows; see [here](FirmwareWebsite) for more details.)
+
 # Main Window
 
 The main window provides overall control for where to find the server (the defaults are the normal configuration for an ESP32 system in AP mode), and to pass commands to the logger, along with some buttons to access specific functionality.
@@ -68,7 +70,7 @@ In addition to basic metadata (a unique identifier and ship name), each WIBL log
 
 In order to allow for authentication and/or handshaking with an upload server (e.g., when the logger is attached to an Internet-connected network in Station mode and can auto-upload its files), the logger can store an arbitrary ASCII string in the logger as password, and an ASCII text string representing the PEM-formatted X.509 certificate for the Certificate Authority (CA) that signed the server's certificate.
 
-The "Authorisation" button on the main window opens a dialog box that allows you to entry a password directly, and load a certificate ("Load Cert") from an ASCII-encoded, PEM-formatted, X.509 certificate file, as required.  The "Query Logger" button finds the current information from the logger, while "Set Logger" sends the current contents of the dialog box to the logger.
+The "Authorisation" button on the main window opens a dialog box that allows you to enter a password directly, and load a certificate ("Load Cert") from an ASCII-encoded, PEM-formatted, X.509 certificate file, as required.  The "Query Logger" button finds the current information from the logger, while "Set Logger" sends the current contents of the dialog box to the logger.
 
 ![Desktop GUI Authorisation Window](assets/DesktopGUI-AuthorisationWindow.jpg)
 

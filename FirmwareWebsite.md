@@ -14,7 +14,7 @@ The main index page (`index.htm`) provides shortcuts for the most commonly used 
 
 ![Firmware website index page](assets/FirmwareWebsite-Index.jpg)
 
-The status information is generated dynamically by the JavaScript for the page (`js/status.js`) based on sending a `status` command to the logger and interpreting the resulting JSON.  Note that like all of the other command-sending code in the website, there is a 0.5s delay (`js/common,js`, using `after(delay, callable)`) between the page loading and the command being sent.  This allows the webserver to complete the page (and potentially a load for the icon) before the command is sent, avoiding overlaps in requests which have the potential to fail in the current implementation of the Arduino webserver.
+The status information is generated dynamically by the JavaScript for the page (`js/status.js`) based on sending a `status` command to the logger and interpreting the resulting JSON.  Note that like all of the other command-sending code in the website, there is a 0.5s delay (`js/common.js`, using `after(delay, callable)`) between the page loading and the command being sent.  This allows the webserver to complete the page (and potentially a load for the icon) before the command is sent, avoiding overlaps in requests which have the potential to fail in the current implementation of the Arduino webserver.
 
 ## Configuration
 

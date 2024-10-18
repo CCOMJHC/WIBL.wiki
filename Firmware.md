@@ -10,6 +10,7 @@ The firmware is given a formal version number, both as a tag in the repository, 
 
 Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   |
 :------- | :------: | :--------: | :------: | :------: | :---: |
+1.5.2    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
 1.5.1    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
 1.5.0    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
 1.4.0    | 1.3.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
@@ -91,7 +92,7 @@ The `setup()` code establishes the connection to the `Serial` port (at 115200 ba
 
 # NMEA2000 Logger Module
 
-The core of the NMEA2000 logger is implemented in `N2kLogger.cpp` (within namespace `nmea::N2000`), which provides a `Timestamp` object to record times of reception (synthesised from the elapsed time of the microcontroller since boot, and the real time provided by NMEA2000 SystemTime and GNSS packets), and a `Logger` class to handle messages received on the NMEA2000 bus, including serialising the packets recognised; data is written using the `logger::Manager` module passed on instantiation.
+The core of the NMEA2000 logger is implemented in `N2kLogger.cpp` (within namespace `nmea::N2000`), which provides a `Timestamp` object to record times of reception (synthesised from the elapsed time of the microcontroller since boot, and the real time provided by NMEA2000 SystemTime and GNSS packets), and a `Logger` class to handle messages received on the NMEA2000 bus, including serialising the packets recognised; data is written using the `logger::Manager` module passed on instantiation.  Timestamps are provisional, and are re-computed in post-processing when more information is available.
 
 ## Timestamp Mechanism
 
@@ -119,7 +120,7 @@ The core of the NMEA0183 logger is implemented in `N0183Logger.cpp` (within name
 
 ## Timestamp Mechanism
 
-If the system is running solely on NMEA0183, there is no reliable timestamp information.  The logger could potentially parse out the timestamps in the `$GPGGA` messages, or look for `$ZDA` messages, but parsing these and attempting to correct is unlikely to be either reliable or easy in real-time.  Therefore, the code simply record the system elapsed time for the starting `$` on each message, and reports this with the sentence when logged.  A full timestamp is computed in post-processing using this information and any timing packets in the file.  For full details, see `wibl-python/wibl/core/timestamping.py`.
+If the system is running solely on NMEA0183, there is no reliable timestamp information.  The logger could potentially parse out the timestamps in the `$GPGGA` messages, or look for `$ZDA` messages, but parsing these and attempting to correct is unlikely to be either reliable or easy in real-time.  Therefore, the code simply records the system elapsed time for the starting `$` on each message, and reports this with the sentence when logged.  A full timestamp is computed in post-processing using this information and any timing packets in the file.  For full details, see `wibl-python/wibl/core/timestamping.py`.
 
 ## Logger Mechanism
 
@@ -139,7 +140,7 @@ Various parts of the system need to be able to store key-value parameters in the
 
 ## ESP32 Implementation
 
-The ESP32 module has 4MB flash memory, which is shared between the system, the application, space for over-the-air update, and the SPIFFS file system.  The SPIFFS section is used to make files with the key names that contain the associated value.  Therefore, there is no limit to the number of keys that can be stored beyond the fundamental limits for the file system.  Note that no special effort is made to accommodate variations on the known name: only exact matching is performed.  So, for example, `idstring` and `idstrings` are different things, and it's up to the developer to make sure that problems like this don't cause problems.
+The ESP32 module has 4MB flash memory, which is shared between the system, the application, space for over-the-air update, and the LittleFS file system.  The LittleFS section is used to make files with the key names that contain the associated value.  Therefore, there is no limit to the number of keys that can be stored beyond the fundamental limits for the file system.  Note that no special effort is made to accommodate variations on the known name: only exact matching is performed.  So, for example, `idstring` and `idstrings` are different things, and it's up to the developer to make sure that problems like this don't cause problems.
 
 ## Arduino Due Implementation
 
@@ -262,14 +263,14 @@ The Arduino Due standard library is used.  In the [reference implementation](Har
 
 WiFi is required in order to transfer files on reasonable timescales.  The interface to this is implemented in `WiFiAdapter.cpp`, with object `WiFiAdapter` as base that can be specialised for the specific adapter being used.  Currently, only the built-in ESP32 adapter is implemented.  The `WiFiAdapterFactor::Create()` static method can be used to generate an appropriate adapter for the module in question.
 
-The `WiFiAdapter` object is intended to be instantiated early, but only starts doing anything useful after a call to `WiFiAdapter::Startup()` (which can be accessed via the `wireless on` command, or if the webserver is configure to start at boot time, `webserver on ...`), which initiates the WiFi access point, finds the address assigned to the module by the access point (generally self-assigned, since it is typically brought up in access point mode, rather than station mode, unless otherwise configured by the `wireless station` command).  The module then goes into server mode and starts a webserver that can be used to pass commands that can be interpreted by the `SerialCommand` object (above).
+The `WiFiAdapter` object is intended to be instantiated early, but only starts doing anything useful after a call to `WiFiAdapter::Startup()` (which can be accessed via the `wireless on` command, or if the webserver is configured to start at boot time, `webserver on ...`), which initiates the WiFi access point, finds the address assigned to the module by the access point (generally self-assigned, since it is typically brought up in access point mode, rather than station mode, unless otherwise configured by the `wireless station` command).  The module then goes into server mode and starts a webserver that can be used to pass commands that can be interpreted by the `SerialCommand` object (above).
 
 The webserver listens on the standard port 80, and provides a number of endpoints that can be used to interact with the logger:
 * `/heartbeat`.  This endpoint always returns 200 OK, with a body of the results of a "status" command, including system versions, current uptime, and the list of files currently on the logger, their sizes and MD5 hashes.
 * `/command`.  This accepts ASCII text for commands, as per the description above in `SerialCommand`, and caches them for execution.  The endpoint typically returns 200 OK, but can return a variety of status codes for non-existent services or other errors (this can be set by `WiFiAdapter::SetStatusCode()`).  The body of the response is assembled through `SerialCommand::EmitMessage()` calls, `SerialCommand::EmitJSON()`, or otherwise, and are stored by `WiFiAdapter::AddMessage()` or `WiFiAdapter::SetMessage()` until `WiFiAdapter::TransmitMessages()` is called, which completes the HTTP transaction.  Note that all normal responses are therefore JSON strings (`application/json`), although the `transfer` command returns binary data (`application/octet-stream`), and sets the `Digest` header to the MD5 digest of the file.
 * `/index.htm`.  This is a static website for a management interface for the logger, which uses a combination of HTML, CSS, and JavaScript to provide an equivalent to the [Desktop GUI](DesktopUI).  The implementation of the website, and how to configure it, is described [here](FirmwareWebsite).
 
-The logger by default starts in AP mode, with SSID `wibl-config` and password `wibl-config-password`.  You should, of course, change the password as a first order of business (e.g., `password ap foo`, or through the [Desktop GUI](DesktopUI)).  A separate SSID and password is configurable for station mode, so that you can specify the network for the logger to join, but still maintain a "safe mode" as an AP if that network cannot be joined.  The station joining algorithm is implemented by the `ConnectionStateMachine` object in `WiFiAdapater.cpp`; construct by default, use `ConnectionStateMachine::Start()` to begin, and then regularly call `ConnectionStateMachine::SetpState()` to maintain the state.
+The logger by default starts in AP mode, with SSID `wibl-config` and password `wibl-config-password`.  You should, of course, change the password as a first order of business (e.g., `password ap foo`, or through the [Desktop GUI](DesktopUI)).  A separate SSID and password is configurable for station mode, so that you can specify the network for the logger to join, but still maintain a "safe mode" as an AP if that network cannot be joined.  The station joining algorithm is implemented by the `ConnectionStateMachine` object in `WiFiAdapater.cpp`; construct by default, use `ConnectionStateMachine::Start()` to begin, and then regularly call `ConnectionStateMachine::StepState()` to maintain the state.
 
 The station joining algorithm attempts to join the configured network with the given password a configurable number of times, waiting a configurable time between each attempt, and assuming that the connection attempt has failed if it hasn't been handed an IP address after a configurable duration.  The idea here is that if you mess up the password or SSID, you don't want to have to crack open the logger to recover: eventually, the system will give up and default back to the "safe mode" of being an AP with known SSID and password so that you can join its network and try again.  This also allows the logger to recover if there is a power cycle on the host platform and it restarts before the WiFi AP that it's using for connectivity.  The triplet of (inter-attempt delay, retries, timeout) is set by the `webserver` command, and have to be adapted to the particular setup for the installation on the host platform.
 

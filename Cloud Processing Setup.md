@@ -146,7 +146,7 @@ The `verbose` binary flag can be used to turn on more detailed debugging informa
 
 The authorisation token (to talk to DCDB) and provider ID (the tag that represents you to DCDB) now have to be set, by preference, as environment variables in the Lambda.  The simplest and most reliable method for this is to use the automated setup script (see previously).
 
-# Hostorical Customising the Processing Chain
+# Historical Customisation of the Processing Chain
 
 At this stage, the Lambda processing chain will accept S3 uploads, process the files if possible, write them into the staging S3 bucket, and then attempt to upload them to the DCDB test service.  In order to make the code actually send the data (ideally after testing), remove the `test` component from the submission script's URL for the HTTP request during configuration.
 
