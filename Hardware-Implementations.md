@@ -149,7 +149,11 @@ The data wiring for the NMEA0183 is Cat-6 Ethernet unshielded twisted pair, usin
 
 In each case, the solid coloured wire is used for the "A" line, and the white wire (with matching colour stripe) for the "B" line.  So, the blue wire is RX-1A, and the white with blue stripe is RX-1B, etc.
 
-In order to bring the price down a little, the v 2.4.1 boards use 3D-printed enclosures:
+An alternative commercial option is [a Nanuk Nano 310](https://nanukcases.ca/products/nanuk-nano-310-discontinued) box (reported by the Canadian Hydrographic Service's [Community Hydrography]((https://www.dfo-mpo.gc.ca/science/documents/hydrography-hydrographie/empowering-coastal-communities-autonomiser-communautes-cotieres-eng.pdf)) program), which fits the board very well and provides IP68 protection:
+
+![2025-04-15_NanukNano130_Enclosure.jpg](assets/HardwareImplementation-NanukNano310.jpg)
+
+As a lower price option, the v 2.4.1 boards can use 3D-printed enclosures:
 
 ![WIBL Board 2.4.1 Printed Enclosure](assets/WIBL-2.4.1-PrintedBox.jpg)
 
