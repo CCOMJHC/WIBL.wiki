@@ -149,9 +149,12 @@ The data wiring for the NMEA0183 is Cat-6 Ethernet unshielded twisted pair, usin
 
 In each case, the solid coloured wire is used for the "A" line, and the white wire (with matching colour stripe) for the "B" line.  So, the blue wire is RX-1A, and the white with blue stripe is RX-1B, etc.
 
-An alternative commercial option is [a Nanuk Nano 310](https://nanukcases.ca/products/nanuk-nano-310-discontinued) box (reported by the Canadian Hydrographic Service's [Community Hydrography]((https://www.dfo-mpo.gc.ca/science/documents/hydrography-hydrographie/empowering-coastal-communities-autonomiser-communautes-cotieres-eng.pdf)) program), which fits the board very well and provides IP68 protection:
+An alternative commercial option is a [Nanuk Nano 310](https://nanukcases.ca/products/nanuk-nano-310) box (reported by the Canadian Hydrographic Service's [Community Hydrography]((https://www.dfo-mpo.gc.ca/science/documents/hydrography-hydrographie/empowering-coastal-communities-autonomiser-communautes-cotieres-eng.pdf)) program), which fits the board very well:
 
-![2025-04-15_NanukNano130_Enclosure.jpg](assets/HardwareImplementation-NanukNano310.jpg)
+![A WIBL 2.4.1 board in the Nanuk Nano 310 enclosure (exterior)](assets/HardwareImplementation-NanukNano310-Exterior.jpg)
+![A WIBL 2.4.1 board in the Nanuk Nano 310 enclosure (interior)](assets/HardwareImplementation-NanukNano310-Interior.jpg)
+
+The box is reported to be IP68 (essentially waterproof and dustproof when closed), and the o-ring seal on the NMEA2000 connector should maintain this once properly installed; interior mesh holders could be used for a dessicant package to manage humidity changes.
 
 As a lower price option, the v 2.4.1 boards can use 3D-printed enclosures:
 
