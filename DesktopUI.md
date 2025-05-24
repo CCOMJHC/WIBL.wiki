@@ -8,6 +8,8 @@ Although the primary development interface for the WIBL logger is typically a UA
 
 3. Make sure that the WiFi is set to access point mode in the `configure` output.  Use the `wireless accesspoint` command if this is not the case.
 
+4. Optionally, set an mDNS (multicast DNS) name with `mdns name`; this will avoid having to retrieve the logger's IP address to know where to find it once you connect to the WiFi network (the logger will respond to `http://name.local` on most browsers).
+
 3. Reboot the logger with `restart`.
 
 4. Connect your development computer to the SSID noted above, with the associated password.  If you're monitoring the serial output of the logger, you should see information messages indicating that an IP address has been assigned to your computer.  Typically, it's 192.168.4.2.
@@ -20,7 +22,7 @@ Note that since firmware 1.4.0, the logger has a compiled-in configuration that 
 
 # Main Window
 
-The main window provides overall control for where to find the server (the defaults are the normal configuration for an ESP32 system in AP mode), and to pass commands to the logger, along with some buttons to access specific functionality.
+The main window provides overall control for where to find the server (the defaults are the normal configuration for an ESP32 system in AP mode), and to pass commands to the logger, along with some buttons to access specific functionality.  By default, the logger will also respond to `wibl.local`, although this can be adjusted with the `mdns` command as outlined previously.
 
 ![Desktop GUI Main Window](assets/DesktopGUI-MainWindow.jpg)
 

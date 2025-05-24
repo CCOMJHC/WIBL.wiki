@@ -10,7 +10,9 @@ The firmware is given a formal version number, both as a tag in the repository, 
 
 Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   |
 :------- | :------: | :--------: | :------: | :------: | :---: |
-1.5.3    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
+1.5.5    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
+1.5.4    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
+1.5.3    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
 1.5.2    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
 1.5.1    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
 1.5.0    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
@@ -69,15 +71,16 @@ Each logger has some non-volatile memory that stores both configuration paramete
 
 In order to allow the logger to boot immediately after being flashed with the firmware, without having to configure through the serial interface, the code maintains a default boot config (`LoggerFirmware/src/boot_config.json`) which is converted into a C-style static string using `LoggerFirmware/src/json2cstring.py` and then copied into the code in `LoggerFirmware/src/Configuration.cpp` so that it is always available to the logger.  If, on boot, the UniqueID for the logger is not set, the code in `ConfigJSON::SetStableConfig()` loads the static configuration to boot-strap the logger.
 
-The configuration can be set up using the [Desktop GUI](DesktopUI) tool, by first flashing the logger with the current firmware, then rebooting (the web-server is enabled by default on first boot so that the configuration interface is available).  See the Desktop GUI documentation for details.  You can also use the firmware's web interface by flashing the logger with the current firmware and website image, rebooting, and then attaching to the logger's WiFi (usually SSID wibl-config by default, password wibl-config-password ... which you should of course change!) and then navigating to the main page (typically http://192.168.4.1/index.htm by default).  The "configure" button can be used to read the current configuration, and update as required.  See the documentation on the [firmware's website](FirmwareWebsite) for more details.
+The configuration can be set up using the [Desktop GUI](DesktopUI) tool, by first flashing the logger with the current firmware, then rebooting (the web-server is enabled by default on first boot so that the configuration interface is available).  See the Desktop GUI documentation for details.  You can also use the firmware's web interface by flashing the logger with the current firmware and website image, rebooting, and then attaching to the logger's WiFi (usually SSID wibl-config by default, password wibl-config-password ... which you should of course change!) and then navigating to the main page (typically http://192.168.4.1/index.htm by default, or http://wibl.local/index.htm if your browser supports mDNS).  The "configure" button can be used to read the current configuration, and update as required.  See the documentation on the [firmware's website](FirmwareWebsite) for more details.
 
 The command interface above can also be used to set the parameters as required, so to hand-configure each new logger:
 
 1. Set up the logger's unique ID: `uniqueid logger-id`.  This should typically be your DCDB provider ID followed by a unique string, e.g., `UNHJHC-GulfSurveyor`.  Often, however, the unique string is a UUID, since it's more likely to be globally unique for all loggers.  The [Desktop GUI](DesktopUI) or [firmware website](FirmwareWebsite) can do this for you.
-2. Set up the WiFi interface.  This is done in three stages:
+2. Set up the WiFi interface.  This is done in four stages:
     1. Set the SSID: `ssid ap wifi-id`.  The WiFi SSID is also used as an identifier for the ship, and therefore should be something unique, like `WIBL-GulfSurveyor`.  In the case where the logger is adding itself to an existing WiFi on board the ship, this should be the SSID for the WiFi, `ssid station wifi-id`.
     2. Set the WiFi password: `password ap pass-string`.  For stand-alone systems (i.e., the logger is starting its own WiFi access point, see below), this should be something that the mobile app is going to know so that it can connect.  For connected systems (i.e., the logger is adding itself to an existing WiFi network onboard the ship), this should be the password for the ship's WiFi, `password station pass-string`.
-    3. Set the WiFi mode: `wireless accesspoint` (logger starts its own local network) or `wireless station` (logger attempts to join an existing network).
+    3. Optionally, you can set the name that the logger uses to respond to multicast DNS with the `mdns name` command.  The logger, once the WiFi interface starts, will appear to browsers as `name.local`.
+    4. Set the WiFi mode: `wireless accesspoint` (logger starts its own local network) or `wireless station` (logger attempts to join an existing network).
 4. Configure the web-server for start on boot `webserver on 20 5 5` or delayed `webserver off 20 5 5`.  The parameters are the station join algorithm configuration (see documentation for the [Desktop GUI](DesktopUI) for details).
 5. Configure loggers that should be running: `configure on logger-name`.  The WIBL hardware can optionally record NMEA0183 (`nmea0183`), NMEA2000 (`nmea2000`), and the motion sensor (`imu`); you should enable only the loggers required in order to save processing cycles and memory on the SD card.
 6. Configure power monitoring `configure on power`.  This turns on power monitoring so that the system starts a shutdown sequence if the main power gets pulled.
@@ -189,6 +192,7 @@ lab defaults [*specification*] | Display (without parameters) or set the default
 lab reset | Reset the logger configuration to the default parameter set
 led *status* | Set the status LEDs for *status*.  Allowed values are "normal" (good behaviour), "error" (fatal problem), "initialising" (starting up), and "full" (SD card full).
 log | Report the current contents of the console log for the logger.  This can be extensive, depending on what's been happening, and how long the logger's been running.
+mdns [*name*] | Get or set the mDNS responder name used by the WiFi interface
 metadata [*string*] | Set the logger-specific JSON metadata to be reported at output.
 ota | Start the Over-the-Air update mode for firmware updates.
 password ap/station [*string*] | Set (with parameter) the WiFi adapter password to use; or get (without parameter).
