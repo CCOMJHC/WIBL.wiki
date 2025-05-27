@@ -2,7 +2,7 @@
 
 This repository contains the source code and supporting documents associated with a low-cost hardware data logger designed to capture [NMEA2000](https://en.wikipedia.org/wiki/NMEA_2000) and [NMEA0183](https://en.wikipedia.org/wiki/NMEA_0183) packets and store them to SD card, with WiFi over-the-air transfer to a capture device (expected to be a smartphone or tablet).  The goal of the project is to make the device for as low a cost a possible, allowing for as many as possible to be fielded for any given cost, but still to provide everything required to capture, upload, process, and submit the data to the IHO international [Data Center for Digital Bathymetry](https://www.ngdc.noaa.gov/iho/).  The ultimate goal to encourage and enable anyone who wants to better map their local area to do so at the lowest possible cost, while at the same time standardising the formatting and submission process to smooth the passage of data into the appropriate database.
 
-General documentation can be found below; troubleshooting information is [also available](Troubleshooting.md).
+General documentation can be found below; troubleshooting information is [also available](Troubleshooting).
 
 # Components
 
