@@ -20,3 +20,7 @@ Although it is possible to configure the logger to join another WiFi network as 
 * SSIDs with a space (e.g., "My iPhone")
 * SSIDs with punctuation (e.g., "Brian's iPhone")
 * Networks with passwords shorter than eight characters, or more than 64.  This also affects softAP applications (bringing the logger up with its own access point), although there are checks for this in the setting interface to prevent it happening.
+
+## WiFi: Changed Configurations Need Reboot
+
+Since the WiFi adaptor on the logger is only started once at boot time, any changes to the configuration (e.g., SSID name or password for AP or Station mode) will only take place once the logger has been rebooted.  This can be done using the ``restart`` command on the serial interface or through the general command interface in the [Firmware Website](FirmwareWebsite), or through the "Reboot" button on the main page of the logger's website.
