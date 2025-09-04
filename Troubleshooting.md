@@ -24,3 +24,10 @@ Although it is possible to configure the logger to join another WiFi network as 
 ## WiFi: Changed Configurations Need Reboot
 
 Since the WiFi adaptor on the logger is only started once at boot time, any changes to the configuration (e.g., SSID name or password for AP or Station mode) will only take place once the logger has been rebooted.  This can be done using the ``restart`` command on the serial interface or through the general command interface in the [Firmware Website](FirmwareWebsite), or through the "Reboot" button on the main page of the logger's website.
+
+## Command Processor Versions Must Match
+
+The command processor version compiled into `SerialCommand.cpp` is used in the JSON configuration strings to make sure that the configuration information being provided is something that the logger is likely to understand.  The configurations are rejected if this isn't the case.
+
+This means, among other things, that the boot configuration in the `LoggerFirmware/src/boot_config.json` and the version of this converted into C++ code in `Configuration.cpp` for `ConfigJSON::SetStableConfig()` need to match what's compiled into `SerialCommand.cpp`!  The logger will otherwise mysteriously fail to boot ...
+ 

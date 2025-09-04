@@ -25,6 +25,8 @@ The [firmware](Firmware) used in the logger monitors the input buses, records da
 
 The firmware is written in C++ using the [NMEA2000 library](https://github.com/ttlappalainen/NMEA2000), the appropriate adapter for the hardware implementation, e.g., [ESP32 CAN](https://github.com/ttlappalainen/NMEA2000_esp32) or [Arduino Due CAN](https://github.com/ttlappalainen/NMEA2000_due), and the Arduino support for the microcontroller (e.g., [ESP32 Core](https://github.com/espressif/arduino-esp32)).  Other requirements may be necessary for some implementations (e.g., the [Adafruit Bluefruit library](https://github.com/adafruit/Adafruit_BluefruitLE_nRF51) for [SPI](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface)-based Bluetooth connectivity where the microcontroller has no native support).
 
+The firmware runs a WiFi network for data transfer, configuration, and monitoring, and a webserver to allow for interaction.  More details [here](FirmwareWebsite).
+
 ## Data Parser
 
 The firmware stores the data captured from the bus as a binary data packet on the attached SD card in order to reduce the overhead of storing data.  Once transferred, a [Python](https://www.python.org/) [parser script](Data-File-Parser) is available to read and reconstitute the data on the command line (and as an import-able library), and can also be used to write or transcribe the binary data files (allowing it to be used to translate other formats into the one used here).
@@ -32,6 +34,8 @@ The firmware stores the data captured from the bus as a binary data packet on th
 ## Desktop GUI Tool
 
 The logger hardware is usually accessed for programming with the firmware, or debugging, through a USB to UART converter (which is expected to have 5V power but 3.3V data).  However, once programmed, it is often simpler to access the logger through the [Desktop GUI](DesktopUI), which provides capabilities to send arbitrary commands to the logger, set and retrieve configurations, save configurations locally for later reference, set and retried "lab defaults" backup configurations, and to inspect and configure advanced facilities (e.g., NMEA0183 sentence filters, JSON metadata, and algorithm requests).
+
+**Although still maintained, the Desktop GUI is typically not commonly used currently, since the same functionality (and more) is available via the logger's [firmware website](FirmwareWebsite).  The GUI could be deprecated in future releases.**
 
 ## Cloud Processing
 

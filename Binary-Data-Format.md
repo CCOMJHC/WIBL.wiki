@@ -6,6 +6,8 @@ NMEA0183 packets are simple ASCII, and are therefore simply encapsulated with a 
 
 The log files are managed by `LogManager.cpp` using the `logger::Manager` object.  The ID numbers for the messages being recorded are specified as the `enum PacketIDs` in `logger::Manager`.  Data is written by serialising to the `Serialisable` object in `serialisation.h` and then using the `logger::Manager::Record()` method.
 
+Note that log files can be read and written by [Python code](Data-File-Parser) or via the [multi-tool](WIBLMultitool), and can be generated for testing using the [data simulator](WIBLMuiltitool).  A pair of WIBL boards can also be used to simulate a hardware system by flashing one of the boards with the [hardware simulator](Hardware-Simulator).
+
 # Serialisation
 
 NMEA2000 packets are reformatted using the [NMEA2000](https://github.com/ttlappalainen/NMEA2000) library, which interprets the packets into SI units.  The code in N2kLogger.cpp then converts this into a binary buffer using the `Serialisable` class in serialisation.cpp, which allows elemental data types (and more sophisticated data types that are serialisation aware) to be incrementally added into the buffer.  After all of the data has been serialised, the buffer can be written to file using the `logger::Manager::Record()` method.
