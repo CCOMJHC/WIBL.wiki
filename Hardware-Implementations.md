@@ -156,7 +156,7 @@ An alternative commercial option is a [Nanuk Nano 310](https://nanukcases.ca/pro
 
 The box is reported to be IP68 (essentially waterproof and dustproof when closed), and the o-ring seal on the NMEA2000 connector should maintain this once properly installed; interior mesh holders could be used for a dessicant package to manage humidity changes.
 
-As a lower price option, the v 2.4.1 boards can use 3D-printed enclosures:
+As a lower price option, the boards can use 3D-printed enclosures:
 
 ![WIBL Board 2.4.1 Printed Enclosure](assets/WIBL-2.4.1-PrintedBox.jpg)
 

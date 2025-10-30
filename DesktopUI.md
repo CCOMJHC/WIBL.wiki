@@ -1,20 +1,20 @@
 # Introduction
 
-Although the primary development interface for the WIBL logger is typically a UART to USB converter attached to a system running VSCode and PlatformIO, it is often more convenient in practice to use a GUI to talk to the logger.  To do so, first ensure that the logger is running the web-server interface:
+Although the primary development interface for the WIBL logger is typically a UART to USB converter attached to a system running VSCode and PlatformIO, and you can also connect to the [logger's website](FirwareWebsite) to interact with the system, it is sometimes more convenient in practice to use a GUI to talk to the logger.  To do so, first ensure that the logger is running the web-server interface (which provides the REST API used):
 
-1. While attached to the logger, use the `configure` command to make sure that the webserver is configured on; you should see a line that says `webserver on` followed by three numbers.  If this is not the case, configure it on with `webserver on 20 5 5`.
+1. While attached to the logger, use the `configure` or `setup` command to make sure that the webserver is configured on; you should see a line that says `webserver on` followed by three numbers.  If this is not the case, configure it on with `webserver on 20 5 5`.
 
-2. Take note of the SSID and password for the Access Point (AP) WiFi network from the `configure` command output.  Set them with commands `ssid ap name` and `password ap name` if they are not set (they will default to `wibl-config` and `wibl-config-password` otherwise).
+2. Take note of the SSID and password for the Access Point (AP) WiFi network from the `configure` command output.  Set them with commands `ssid ap name` and `password ap name` if they are not set (they will default to `wibl-config` and `wibl-config-password` otherwise).  If you're using the logger on another network (e.g.., joining an infrastructure network or cellphone hotspot), use `ssid station name` and `password station name` instead.
 
-3. Make sure that the WiFi is set to access point mode in the `configure` output.  Use the `wireless accesspoint` command if this is not the case.
+3. Make sure that the WiFi is set to access point or station mode, as appropriate, in the `configure` output.  Use the `wireless accesspoint` or `wireless station` command if this is not the case.
 
-4. Optionally, set an mDNS (multicast DNS) name with `mdns name`; this will avoid having to retrieve the logger's IP address to know where to find it once you connect to the WiFi network (the logger will respond to `http://name.local` on most browsers).
+4. Optionally, set an mDNS (multicast DNS) name with `mdns name`; this will avoid having to retrieve the logger's IP address to know where to find it once you connect to the WiFi network (the logger will respond to `http://name.local` on most browsers).  The default is `wibl.local`.
 
-3. Reboot the logger with `restart`.
+5. Reboot the logger with `restart`.
 
-4. Connect your development computer to the SSID noted above, with the associated password.  If you're monitoring the serial output of the logger, you should see information messages indicating that an IP address has been assigned to your computer.  Typically, it's 192.168.4.2.
+6. If you're using AP mode, connect your development computer to the SSID noted above, with the associated password; in station mode, that's probably already done, but you should join the same network as the logger if not.  In AP mode, you should see information messages on the serial console indicating that an IP address has been assigned to your computer, but typically, it's 192.168.4.2.  If you set the mDNS name, you can use `http://name.local`.
 
-5. Start the desktop GUI with `python main.py` in the `DesktopUI` directory in the distribution, or through VSCode.  Note that you may need some requirements beyond those installed for the main WIBL Python package to make this run.
+7. Start the desktop GUI with `python main.py` in the `DesktopUI` directory in the distribution, or through VSCode.  Note that you may need some requirements beyond those installed for the main WIBL Python package to make this run.
 
 Note that since firmware 1.4.0, the logger has a compiled-in configuration that will turn on web server by default with a well-known SSID and password; see `LoggerFirmware/src/boot_config.json` and the `LoggerFirmware/src/json2cstring.py` code to convert this into the form required for the `LoggerFirmware/src/Configuration.cpp` code.
 
@@ -22,13 +22,13 @@ Note that since firmware 1.4.0, the logger has a compiled-in configuration that 
 
 # Main Window
 
-The main window provides overall control for where to find the server (the defaults are the normal configuration for an ESP32 system in AP mode), and to pass commands to the logger, along with some buttons to access specific functionality.  By default, the logger will also respond to `wibl.local`, although this can be adjusted with the `mdns` command as outlined previously.
+The main window provides overall control for where to find the server (the defaults are the normal configuration for an ESP32 system in AP mode), and to pass commands to the logger, along with some buttons to access specific functionality.  By default, the logger will also respond to `wibl.local`, although this can be adjusted to another name with the `mdns` command as outlined previously.
 
 ![Desktop GUI Main Window](assets/DesktopGUI-MainWindow.jpg)
 
 Any text entered into the "Command" widget is passed to the logger as if it had been typed on the serial console connection; any output from the logger is displayed in the "Output" widget.  Note that the format of the output might be different from that observed on the serial console connection: the logger keeps track of where its commands came from and alters the formatting as required.  Typically, this is to provide information on the WiFi interface that can be translated more easily in software.
 
-The "Status" button executes the `status` command, and then parses the output to provide a more compact representation of the information.  The "Restart" button executes the `restart` command, rebooting the logger.  Note that this will cut off the WiFi network that your development computer is attached to, and therefore you may need to rejoin the network once the logger has completed rebooting, depending on the settings of your system.
+The "Status" button executes the `status` command, and then parses the output to provide a more compact representation of the information.  The "Restart" button executes the `restart` command, rebooting the logger.  Note that, in AP mode, this will cut off the WiFi network that your development computer is attached to, and therefore you may need to rejoin the network once the logger has completed rebooting, depending on the settings of your system.
 
 The remaining buttons bring up separate windows with additional functionality, described below.
 
@@ -42,7 +42,7 @@ For most uses, the primary defaults should be sufficient.  However, since each l
 
 The check-boxes in the "Options" frame control the features being used by the logger; the NMEA0183, NMEA2000, and IMU controls enable logging of the respective interface's data.  The Emergency Power Monitor controls whether the logger attempts to detect loss of main power to trigger a safe shutdown.  The SD/MMC Memory Controller should not be used except in very special circumstances (in short, it changes which memory interface is used for the SD card, and will cause chaos if you set it incorrectly).  The Webserver option determines whether the webserver starts at boot time or not.
 
-By default, the logger will establish its own WiFi network, acting as an access point (Mode AP).  You can, if necessary, have the logger join an established network (Mode Station).  If in station mode, the logger will attempt to join the designated network several times (Retry Count), with a delay between each attempt (Retry Delay), assuming that the attempt has failed if it is not given an IP addres within a given time (Join Timeout).  After all attempts are exhausted, the code will revert to AP mode and reboot the logger to avoid it becoming uncommunicative permanently.  The logger will also attempt to rejoin networks which disappear (e.g., due to a power cycle on the host platform), but will again return to AP mode if it cannot find the network in the given time.
+By default, the logger will establish its own WiFi network, acting as an access point (Mode AP).  You can, if necessary, have the logger join an established network (Mode: Station).  If in station mode, the logger will attempt to join the designated network several times (Retry Count), with a delay between each attempt (Retry Delay), assuming that the attempt has failed if it is not given an IP addres within a given time (Join Timeout).  After all attempts are exhausted, the code will revert to AP mode and reboot the logger to avoid it becoming uncommunicative permanently.  The logger will also attempt to rejoin networks which disappear (e.g., due to a power cycle on the host platform), but will again return to AP mode if it cannot find the network in the given time.
 
 The settings for the SSID and password for the access point (AP) and station modes on the WiFi can be left as default for many cases.  If, however, you have multiple loggers in close proximity (e.g., during setup), you will likely have to change these to avoid conflicts.
 
