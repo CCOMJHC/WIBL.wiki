@@ -45,7 +45,7 @@ Note that these lines cannot be reassigned, since they are tied directly to the 
 
 ## Indicator LEDs
 
-By default, the firmware assumes that the red, green, and blue LEDs will be present on GPIOs 25, 26, and 27.  They do not need to exist, however, for the hardware to work: these are mostly just useful for debugging during development.
+By default, the firmware assumes that the red, green, and blue LEDs will be present on GPIOs 25, 26, and 27.  They do not need to exist, however, for the hardware to work: these are mostly just useful for debugging during development.  See [the firmware](Firmware) description for state indications using the LEDs.
 
 # Arduino Due Implementation
 
@@ -68,7 +68,7 @@ The Arduino Due has hardware SPI interfaces, but the Adafruit Datalogger Shield 
 
 ## Indicator LEDs
 
-By default, the firmware assumes that the red, green, and blue LEDs will be present on GPIOs 8, 9, and 22.  GPIOs 8 and 9 are the on-board LEDs on the Datalogger shield (green and red, respectively).  GPIO 22 for blue is essentially chosen at random, and isn't really required for V1.0 of the logger hardware.
+By default, the firmware assumes that the red, green, and blue LEDs will be present on GPIOs 8, 9, and 22.  GPIOs 8 and 9 are the on-board LEDs on the Datalogger shield (green and red, respectively).  GPIO 22 for blue is essentially chosen at random, and isn't really required for V1.0 of the logger hardware.  See [the firmware](Firmware) description for state indications using the LEDs.
 
 ## RS-422 Bus Interface
 

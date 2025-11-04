@@ -307,7 +307,19 @@ How the automatic upload should be implemented might be a matter for the particu
 
 # Status LEDs
 
-The code implements a set of status LEDs through `StatusLED.cpp`, which represent a set of logical states, rather than specific LED combinations and/or colours.  The basic model is for a single common-cathode RGB LED which minimises the board size required for implementation.  However, it is also possible to have separate LEDs if required.  Default values for the GPIO pins to use for red, green, and blue channels are specified in `StatusLED.h`; conditional compilation allows for different implementations.
+The code implements a set of status LEDs through `StatusLED.cpp`, which represent a set of logical states, rather than specific LED combinations and/or colours.  The basic model is for a single common-cathode RGB LED which minimises the board size required for implementation.  However, it is also possible to have separate LEDs if required.  Default values for the GPIO pins to use for red, green, and blue channels are specified in `StatusLED.h`; conditional compilation allows for different implementations.  The states and colours are:
+
+1. Initialising: flashing green.  This is shown only while the system is actually booting, but since the flash only works in the run-loop, it might not be visible for long.
+
+2. Normal: solid green.  This is the usual indicator once the logger has finished booting and is running as expected.
+
+3. Card Full: solid green and blue (this looks cyan when using a since RGB LED).  This is shown when the logger is working correctly, but the SD card is full and needs to be off-loaded.
+
+4. Fatal Error: flashing red.  This indicates something that will stop the logger from collecting data.  Examples include not being able to start the SD card interface, or not finding a stable configuration for the logger on first boot.
+
+5. Stopped: solid blue.  This indicates that the logger has stopped operation for a clean shutdown (due to the `stop` command).
+
+In addition, the blue LED is flashed whenever data is being written to the SD card; if you're writing a lot of data (e.g., when recording IMU data), this can happen sufficiently often that it looks like the LED is fully on.  This could potentially cause some confusion as to the current state of the system.
 
 Flashing the LEDs is a part of the status indication mechanism.  To do this, the code must call `StatusLED::ProcessFlash()` regularly to allow for status to be changed.  The default flash rate is 0.5s, so calls significantly more frequently than this are required to ensure that an approximately stable flash rate is maintained.  Calling in an Arduino `loop()` is usually sufficient.
 
