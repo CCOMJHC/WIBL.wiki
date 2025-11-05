@@ -309,7 +309,7 @@ How the automatic upload should be implemented might be a matter for the particu
 
 The code implements a set of status LEDs through `StatusLED.cpp`, which represent a set of logical states, rather than specific LED combinations and/or colours.  The basic model is for a single common-cathode RGB LED which minimises the board size required for implementation.  However, it is also possible to have separate LEDs if required.  Default values for the GPIO pins to use for red, green, and blue channels are specified in `StatusLED.h`; conditional compilation allows for different implementations.  The states and colours are:
 
-1. Initialising: flashing green.  This is shown only while the system is actually booting, but since the flash only works in the run-loop, it might not be visible for long.
+1. Initialising: white.  The LEDs are all set on as soon as possible after the logger firmware starts, and stay that way until initialisation is complete and the run-loop is ready to start.
 
 2. Normal: solid green.  This is the usual indicator once the logger has finished booting and is running as expected.
 
