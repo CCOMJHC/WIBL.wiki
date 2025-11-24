@@ -24,7 +24,7 @@ Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   |
 
 ## Initial Setup
 
-Using the recommended [VSCode](https://code.visualstudio.com)/[PlatformIO system](https://platformio.org) combination, setting up a new logger is a two stage process: first flash the firmware, then flash the filesystem image for the firmware's management website.  In both cases, the hardware preparation is the same:
+Using the recommended [VSCode](https://code.visualstudio.com)/[PlatformIO system](https://platformio.org) combination, setting up a new logger is a three stage process: first flash the firmware, then flash the filesystem image for the firmware's management website, and finally set the ESP32's e-fuses for boot configuration.  In all cases, the hardware preparation is the same:
 
 1. Connect the board to a computer via a USB to UART converter, making sure that the converter has 5V power, but 3.3V data.  The [Adafruit FTDI Friend](https://www.adafruit.com/product/284) or [USB-C to UART](https://www.adafruit.com/product/4364) are recommended.
 2. Link the two "PROG" pins with a wire jumper.
@@ -50,6 +50,17 @@ and confirm that it builds without errors.
 6. Select the "Upload Filesystem Image" menu item:
 ![PlatformIO Filesystem Upload Menu Item](assets/PlatformIO-FilesystemUpload.jpg)
 and confirm that the system uploads successfully.
+
+Finally, the internal e-fuses in the ESP32 chip have to be written to configure the internal LDO voltage regulator used to power the flash on board the System-on-Module.  This is typically read from the state of GPIO12 (pin 14 on the module) at boot-time, but since this pin is also used for the SD/MMC interface to the SD card, the pull-up resistors can cause problems with auto-configuration.  Setting the three relevant e-fuses tells the ESP32 not to read GPIO12 for this purpose.
+
+Unfortunately, there is no (reliable) GUI tool for this, and the Espressif tool-chain has to be used at the command line.  The most reliable method is to install the tool-chain in a Python virtual environment, then use the tool.  In the standard macOS/Linux install, this can be done with:
+```sh
+cd ~/.platformio/packages/tool-esptoolpy
+pip install .
+python espefuse.py -c auto -p DEV set_flash_voltage 3.3V
+```
+
+where `DEV` is the device used to talk to the serial programmer for the module (e.g., `/dev/cu.usbserial-0001`).  If you're feeling brave, add `--do-not-confirm` to have the code burn the fuses automatically without checking for confirmation.  Note that burning the fuses is a one-time option: if this is not done correctly, you can end up with a bricked module.  Caution is warranted.
 
 At this stage, the logger is ready for operation.  It is useful to use the serial monitor in PlatformIO to watch the boot process, so you should start this before the final reboot.  Then link, and then remove, the wire on the "RESET" jumper to reboot the logger into operational mode.  On first boot, the logger will load the default (compiled in) configuration (see `LoggerFirmware/src/boot_config.json` and [below](#configuring-the-logger)), and should bring up the logger as an access point on SSID `wibl-config`, password `wibl-config-password` (which you should of course change).  At this stage, the [`Desktop GUI`](DestopUI) or [website](FirmwareWebsite) (preferred) can be used to further configure the logger (see [below](#configuring-the-logger) for more details).
 
