@@ -41,8 +41,10 @@ If it hasn't been built before, a version of the firmware will be built, and the
 After the download process is complete, the filesystem for the firmware management website has to be built, and then uploaded:
 
 1. Ensure that you have a Python environment that includes `Beautiful Soup 4` (use `pip install bs4` if required).
-2. In `LoggerFirmware/website`, execute `python inline_flatten.py`.  This converts the website to an inlined version (`LoggerFirmware/data/website`) so that each HTML file contains all of the CSS and JavaScript components that it requires.  This works around a limitation of the current web server where multiple simultaneous requests (e.g., getting the supporting CSS for a page) can fail at random.  If you have the [Google Closure Compiler](https://developers.google.com/closure/compiler) installed, you can alternatively use `LoggerFirmware/website/compile_website.sh` to minify the JavaScript, inline it and the CSS into the HTML, and prepare all of the website components (skipping step 3 below).
-3. If it does not already exist, copy directory `LoggerFirmware/website/images` to `LoggerFirmware/data/website/images`.  This provides the WIBL logo.
+2. By preference, install [Google Closure Compiler](https://developers.google.com/closure/compiler), and then in `LoggerFirmware/website`, execute `compile_website.sh` to compile the website down to the minimal JavaScript and inline all of the CSS and JavaScript for the management website.  This will also copy the various resources into the correct location for upload to the ESP32.
+3. If Google Closure Compiler is not available, compile the website manually.
+    * In `LoggerFirmware/website`, execute `python inline_flatten.py`.  This converts the website to an inlined version (`LoggerFirmware/data/website`) so that each HTML file contains all of the CSS and JavaScript components that it requires.  This works around a limitation of the current web server where multiple simultaneous requests (e.g., getting the supporting CSS for a page) can fail at random.
+    * If it does not already exist, copy directory `LoggerFirmware/website/images` to `LoggerFirmware/data/website/images`.  This provides the WIBL logo.
 4. Select the PlatformIO icon on the left side of the VSCode window, then the "Build Filesystem Image" task in the "Platform" menu:
 ![PlatformIO Filesystem Build Menu Item](assets/PlatformIO-FilesystemImage.jpg)
 and confirm that it builds without errors.
