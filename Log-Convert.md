@@ -22,3 +22,4 @@ Since WIBL data files maintain metadata on the source of the observations, and o
 * `stats`: Generate detailled input packet statistics (which packets are found, and how many)
 * `ignore`: Ignore one or more NMEA2000 data sources (i.e., silence given talkers).
 * `prodinfo`: Provide product information on all NMEA2000 data sources, if available.
+* `keep`: Provide a comma-separated list of NMEA2000 PGNs to preserve into the output WIBL file in binary format.

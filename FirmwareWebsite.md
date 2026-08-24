@@ -55,13 +55,23 @@ In order to allow each logger to maintain information on specific processing ste
 
 The list of algorithms shown is updated live from the logger using the `algorithm` command; when changes are made, the logger responds with the current list of algorithms.  Note that it is not possible to remove individual algorithms from the list; the "clear list" button removes all algorithm requests.
 
-## NMEA0183 Sentence Filtering
+## NMEA Filtering
+
+### NEMA0183
 
 By default, the WIBL logger will store every NMEA0183 sentence provided to it on both channels.  On a busy network, however, this can result in a lot of information being saved to the limited resources of the SD card.  The logger can, therefore, limit the list of sentences being recorded to those specified by the user.  This page provides an interface to this functionality.
 
 ![Firmware website NMEA0183 filtering](assets/FirmwareWebsite-Filtering.jpg)
 
 The list of sentence identifiers is updated live from the logger using the `accept` command; when changes are made, the logger responds with the current list of sentence identifiers.  Note that it is not possible to remove individual sentence identifiers from the list; the "clear list" button removes all identifiers.  More than one sentence identifier can be specified in the input box if required.
+
+### NMEA2000
+
+By default, the WIBL logger stores a subset of packets transmitted on the NMEA2000 interface, including the core set of Depth, SystemTime, and GNSS, and some auxiliary information such as temperature, humidity, pressure, COG, etc.  These packets are parsed by the logger and converted into separate packets in the [binary output file](Binary-Data-Format).
+
+However, for certain applications it might be useful to record auxiliary information (e.g., wind speed and direction, heading, speed through water, etc.) that can be parsed and processed in post (rather than having to have a separate parsed packet in the output file for each PGN being recorded).
+
+The interface therefore allows the user to specify a space-separated list of PGNs to preserve into the output in binary format, with the option to record all, or none.
 
 ## General Command Interface
 

@@ -16,7 +16,7 @@ The `LogManager` code automatically adds a version packet (ID 0) into the start 
 
 # Version 1.4 Format
 
-Serialiser V1.4 supports core data packets that are useful for the NMEA2000 data stream associated with depth data, and a general NMEA0183 data packet.  Data are written as a header:
+Serialiser V1.4 supports core data packets that are useful for the NMEA2000 data stream associated with depth data (with option to record arbitrary PGNs in binary format as required), and a general NMEA0183 data packet.  Data are written as a header:
 
 1.  Packet ID (uint32) as defined following.
 2.  Packet Data Size (uint32) in bytes.  This is the length of the following data packets, not including this header.
@@ -184,3 +184,15 @@ The packets included are:
 19. ID 18: Logger Setup.  For each log file, the logger captures the current configuration of the logger, formatted as a JSON document, and stores it for future reference.  Contains:
     1. `setup_len`: Number of bytes to follow for the JSON document (uint32)
     2. `setup`: JSON-formatted configuration document (char x 'setup_len')
+
+20. ID 19: NMEA2000 PGN list. For each log file, the logger captures the current list of PGNs configured when the file is started, and serialises the JSON representation of this at the start of the raw output file for reference.  Note that the list can be empty (count==0), and has an optional "all" binary tag that indicates whether all PGNs should be serialised.  This list does not affect the default packets that the logger always serialises (e.g., Depth, GNSS, SystemTime).  Contains:
+    1.  `pgn_len`: Number of bytes to follow for the JSON document (uint32)
+    2.  `pgn_list`: JSON-formatted list of PGNs allowed (char x `pgn_len`).
+
+21. ID 20: NMEA2000 Binary Data.  For each NMEA2000 packet with a PGN in the configured list, write the binary representation of the packet to file.  Contains:
+    1.  `date`: packet days elapsed since 1970-01-01 (uint16)
+    2.  `timestamp`: packet seconds since midnight (double)
+    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
+    4.  `pgn`: the PGN for the packet being serialised (uint32)
+    5.  `pkt_size`: size of the packet's binary representation (uint32)
+    6.  `pkt`: binary representation of the packet (uint8 x `pkt_size`)
