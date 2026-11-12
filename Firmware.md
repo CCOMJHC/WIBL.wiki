@@ -8,20 +8,20 @@ The code could be compiled with the Arduino IDE, but is better manipulated with 
 
 The firmware is given a formal version number, both as a tag in the repository, and as a set of variables in the code (see `LoggerFirmware/include/Configuration.h` and `logger::FirmwareVersion()`, which returns a string version suitable for output).  However, each of the modules internal to the system have their own version numbering so that they can evolve independently of each other; the logger reports all version numbers in response to the `version` [command](#command-interface) or the `setup` [command](#command-interface).
 
-Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   |
-:------- | :------: | :--------: | :------: | :------: | :---: |
-1.8.0    | 1.4.3    | 1.6        | 1.2.0    | 1.3.0    | 1.1.0 |
-1.7.0    | 1.4.2    | 1.5        | 1.1.0    | 1.2.0    | 1.0.0 |
-1.6.2    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.6.1    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.6.0    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.5.5    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.5.4    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.5.3    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
-1.5.2    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
-1.5.1    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
-1.5.0    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
-1.4.0    | 1.3.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 |
+Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   | GNSS  |
+:------- | :------: | :--------: | :------: | :------: | :---: | :---: |
+1.8.0    | 1.4.3    | 1.5        | 1.2.0    | 1.3.0    | 1.1.0 | 1.0.0 |
+1.7.0    | 1.4.2    | 1.4        | 1.1.0    | 1.2.0    | 1.0.0 | N/A   |
+1.6.2    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.6.1    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.6.0    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.5.5    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.5.4    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.5.3    | 1.4.0    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 | N/A   |
+1.5.2    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 | N/A   |
+1.5.1    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 | N/A   |
+1.5.0    | 1.4.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 | N/A   |
+1.4.0    | 1.3.0    | 1.3        | 1.0.1    | 1.0.0    | 1.0.0 | N/A   |
 
 # Flashing the Firmware and Website
 
