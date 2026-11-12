@@ -161,3 +161,11 @@ As a lower price option, the boards can use 3D-printed enclosures:
 ![WIBL Board 2.4.1 Printed Enclosure](assets/WIBL-2.4.1-PrintedBox.jpg)
 
 the STLs for which are available in the manufacturing archive.  Typical materials costs in PLA are $3.50 (2023-03).
+
+## GNSS Daughterboard
+
+From WIBL hardware 2.5.2 it is possible to add a daughterboard to the logger containing the uBlox ZED-F9P receiver module, enabling GNSS capabilities for the logger.  This allows the logger to capture real-time estimates of position and time (keeping the time of day set on the board and reporting high-precision timestamps to match elapsed times for packets) and, critically, to record the raw observations from the receiver for post-processed positioning solutions.  This allows the post-processing software to implement the Trusted Community Bathymetry ([Calder et al., 2020](https://www.tandfonline.com/doi/full/10.1080/01490419.2020.1718255)) model of operation:
+
+![WIBL Board 2.5.2 with GNSS daughterboard](assets/WIBL-2.5.2-GNSS.jpg)
+
+This system requires at least firmware 1.8.0 to operate, and assumes an active antenna with 3.3V power supply from the board.

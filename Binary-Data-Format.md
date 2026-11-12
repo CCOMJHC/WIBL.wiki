@@ -1,6 +1,6 @@
 # Introduction
 
-NMEA2000 packets are binary encoded, but include a variety of different elements (such as source and destination addresses) that are not strictly relevant for long-term storage.  The firmware extracts the information in the received packets, and transcodes them to binary format for storage.  Hopefully, this reduces the amount of data that needs to be stored on the SD card, and therefore improves the durability of the logger between downloads.
+NMEA2000 packets are binary encoded, but include a variety of different elements (such as source and destination addresses) that are not strictly relevant for long-term storage.  The firmware extracts the information in a selection of the received packets, and transcodes them to binary format for storage.  Pptionally, the logger can be configured to record any NMEA2000 packet (by PGN number), for which the binary packet is recorded along with the elapsed time reference so that the data can be extracted and re-processed later.  Hopefully, this reduces the amount of data that needs to be stored on the SD card, and therefore improves the durability of the logger between downloads.
 
 NMEA0183 packets are simple ASCII, and are therefore simply encapsulated with a timestamp and saved to file.  In order to avoid parsing the ASCII strings (which can be tricky in general), all strings are just saved in one encapsulation message.
 
@@ -14,9 +14,9 @@ NMEA2000 packets are reformatted using the [NMEA2000](https://github.com/ttlappa
 
 The `LogManager` code automatically adds a version packet (ID 0) into the start of every file that's written, so that reader code can adapt to different versions of the data format.  This includes the version information for the serialiser, the version information for the NMEA2000 writer, and the version information for the NMEA0183 writer.
 
-# Version 1.4 Format
+# Version 1.6 Format
 
-Serialiser V1.4 supports core data packets that are useful for the NMEA2000 data stream associated with depth data (with option to record arbitrary PGNs in binary format as required), and a general NMEA0183 data packet.  Data are written as a header:
+Serialiser V1.6 supports core data packets that are useful for the NMEA2000 data stream associated with depth data (with option to record arbitrary PGNs in binary format as required), a general NMEA0183 data packet, packets for IMU data, and binary packets for the GNSS module, if fitted.  A variety of auxiliary packets are also used for metadata, configuration information, sensor scale factors for binary data, etc. as defined below.  Data are written as a header:
 
 1.  Packet ID (uint32) as defined following.
 2.  Packet Data Size (uint32) in bytes.  This is the length of the following data packets, not including this header.
@@ -24,6 +24,8 @@ Serialiser V1.4 supports core data packets that are useful for the NMEA2000 data
 followed by the data.  Endianness is native, but is LSB on ESP32 implementations.
 
 A number of the NMEA2000 packets below include a coded integer (usually a uint8) that is a marker for things like temperature source, GNSS receiver type, etc.  These are transliterated from the source code in the NMEA2000 library, which attaches meaning through a number of `enum`s.  See the `N2kTypes.h` source in the library for details.
+
+Each packet contains an elapsed time count (i.e., number of ticks since logger boot) in microseconds, but note that this is based on an internal counter that's set to count at 1MHz according to the local oscillator, meaning that the count is better thought of as pseudo-microseconds rather than an actual microsecond count - the local oscillator can drift over time, and is not disciplined to a more consistent source.  The count is, however, monotonically increasing between reboots, and at 64-bit it's very unlikely to roll over between reboots of the logger, which is all that's required for generating a linearly interpolatable timebase for post-processing.
 
 The packets included are:
 
@@ -39,102 +41,89 @@ The packets included are:
     9.  `imu_major`: Major version information for the IMU writer (uint16)
     10.  `imu_minor`: Minor version information for the IMU writer (uint16)
     11.  `imu_patch`: Patch/Build version information for the IMU writer (uint16)
+    12.  `gnss_major`: Major version information for the GNSS writer (uint16)
+    13.  `gnss_minor`: Minor version information for the GNSS writer (uint16)
+    14.  `gnss_major`: Patch/Build version information for the GNSS writer (uint16)
 
 2.  ID 1: System Time.  This is the GNSS-based time (hopefully) at the source (data types for `data_source` lookup are [here](Library-Types)).  Supports:
     1.  `date`: packet days elapsed since 1970-01-01 (uint16)
     2.  `timestamp`: packet seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
+    3.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    4.  `talker_id`: source talker on the NMEA2000 network (uint8)
     5.  `data_source`: system that provided the time information (uint8)
 
-    The date, timestamp, and elapsed time here are different from the rest of the packets since they come from the information in the packet itself, rather than the reference that's synthesised by the logger.  This is for consistency: the `SystemTime` message is the source of the synthesises reference, so anything else would be circular! 
+    The date and timestamp are the reference time for the GNSS second that is reported in the
+    packet, while the elapsed time is for the packet's reception, which may have some level of
+    latency, depending on the source.
 
 3.  ID 2: Attitude.  This is the motion signal for the platform.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `yaw`: yaw angle in radians (double)
-    6.  `pitch`: pitch angle in radians (double)
-    7.  `roll`: roll angle in radians (double)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `yaw`: yaw angle in radians (double)
+    4.  `pitch`: pitch angle in radians (double)
+    5.  `roll`: roll angle in radians (double)
 
 4.  ID 3: Depth.  This should be the indicated depth from the echosounder.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `depth`: depth below transducer in metres (double)
-    6.  `offset`: depth offset to apply (positive or negative) in metres (double)
-    7.  `range`: maximum depth range transducer can support, in metres (double)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `depth`: depth below transducer in metres (double)
+    4.  `offset`: depth offset to apply (positive or negative) in metres (double)
+    5.  `range`: maximum depth range transducer can support, in metres (double)
 
 5.  ID 4: Course Over Ground/Speed Over Ground.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `courseOverGround`: course over ground in radians (double)
-    6.  `speedOverGround`: speed over ground in metres per second (double)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `courseOverGround`: course over ground in radians (double)
+    4.  `speedOverGround`: speed over ground in metres per second (double)
 
 6.  ID 5: GNSS Fix.  Supports:
-    1.  `date`: packet days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `date`: in-message days elapsed since 1970-01-01 (uint16)
-    6.  `timestamp`: in-message seconds since midnight (double)
-    7.  `latitude`: position latitude in degrees (double)
-    8.  `longitude`: position longitude in degrees (double)
-    9.  `altitude`: position altitude in metres (double)
-    10.  `receiverType`: type of receiver that made measurement (uint8)
-    11.  `receiverMethod`: method used by the receiver that made measurement (uint8)
-    12.  `numSVs`: number of SVs in view during measurement (uint8)
-    13.  `horizontalDOP`: horizontal dilution of precision estimate (double)
-    14.  `positionDOP`: position dilution of precision estimate (double)
-    15.  `separation`: geoid-ellipsoid separation estimate (double)
-    16.  `numRefStations`: number of reference stations used for corrections (uint8)
-    17.  `refStationType`: type of reference station corrections (uint8)
-    18.  `refStationID`: ID number for the reference station (uint16)
-    19.  `correctionAge`: seconds since corrections were generated (double)
-
-    Note that the GNSS packet has a baked-in date/timestamp that reflects the time of validity of the positioning information.  The logger also synthesises a date/timestamp, with associated elapsed time of the logger, using its current time reference.  The first three components here are the synthesised time, elements 4-5 are what come from the message itself.
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8) (0xFF for GNSS module)
+    3.  `date`: position validity days elapsed since 1970-01-01 (uint16)
+    4.  `timestamp`: position validity seconds since midnight (double)
+    5.  `latitude`: position latitude in degrees (double)
+    6.  `longitude`: position longitude in degrees (double)
+    7.  `altitude`: position altitude in metres (double)
+    8.  `receiverType`: type of receiver that made measurement (uint8)
+    9.  `receiverMethod`: method used by the receiver that made measurement (uint8)
+    10.  `numSVs`: number of SVs in view during measurement (uint8)
+    11.  `horizontalDOP`: horizontal dilution of precision estimate (double)
+    12.  `positionDOP`: position dilution of precision estimate (double)
+    13.  `separation`: geoid-ellipsoid separation estimate (double)
+    14.  `numRefStations`: number of reference stations used for corrections (uint8)
+    15.  `refStationType`: type of reference station corrections (uint8)
+    16.  `refStationID`: ID number for the reference station (uint16)
+    17.  `correctionAge`: seconds since corrections were generated (double)
 
 7.  ID 6: Environmental Data.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `tempSource`: source of temperature measurement (e.g., inside, outside) (uint8)
-    6.  `temperature`: temperature in Kelvin (double)
-    7.  `humiditySource`: source of humidity measurement (e.g., inside, outside) (uint8)
-    8.  `humidity`: relative humidity in percent (double)
-    9.  `pressure`: atmospheric pressure in Pascals (double)
-
-8.  ID 7: Temperature.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `tempSource`: source of temperature measurement (e.g., inside, outside) (uint8)
-    6.  `temperature`: temperature in Kelvin (double)
-
-9.  ID 8: Humidity.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `tempSource`: source of temperature measurement (e.g., inside, outside) (uint8)
+    4.  `temperature`: temperature in Kelvin (double)
     5.  `humiditySource`: source of humidity measurement (e.g., inside, outside) (uint8)
     6.  `humidity`: relative humidity in percent (double)
+    7.  `pressure`: atmospheric pressure in Pascals (double)
+
+8.  ID 7: Temperature.  Supports:
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `tempSource`: source of temperature measurement (e.g., inside, outside) (uint8)
+    4.  `temperature`: temperature in Kelvin (double)
+
+9.  ID 8: Humidity.  Supports:
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `humiditySource`: source of humidity measurement (e.g., inside, outside) (uint8)
+    4.  `humidity`: relative humidity in percent (double)
 
 10.  ID 9: Pressure.  Supports:
-    1.  `date`: packet reception time in days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet reception time in seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `talker_id`: source talker on the NMEA2000 network
-    5.  `pressureSource`: source of pressure measurement (e.g., inside, outside) (uint8)
-    6.  `pressure`: atmospheric pressure in Pascals (double)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `talker_id`: source talker on the NMEA2000 network (uint8)
+    3.  `pressureSource`: source of pressure measurement (e.g., inside, outside) (uint8)
+    4.  `pressure`: atmospheric pressure in Pascals (double)
 
 11.  ID 10: NMEA0183 serial data.  This is used for any string received on the NMEA0183 buses, which are not interpreted.  Supports:
-    1.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
     2.  `payload`: NMEA0183 ASCII string, including CRC and single LF at the end (uint8)
 
 12.  ID 11: Motion sensor data.  This is used to log information from an MPU-6050 embedded on the logger board, raw off the sensor.  No processing has been done to the data.  Supports:
@@ -146,6 +135,8 @@ The packets included are:
 	6.  `gy`: gyroscope angle rate (y-axis), degrees/s (float)
 	7.  `gz`: gyroscope angle rate (z-axis), degrees/s (float)
 	8.  `temp`: die temperature on the motion sensor, degrees Centigrade (float)
+
+**Deprecated** This packet is only generated for MPU-6050 IMU, which is not available on more recent hardware implementations.  Note that the elapsed time here is in milliseconds, rather than microseconds as for the remainder of the packets, since it is preserved for historical purposes only.
 
 13.  ID 12: Metadata.  Each logger maintains an internal name (used for the WiFi SSID) and unique identifier, which are set in the firmware at configuration time.  These are used to make the metadata record used for upload to DCDB, and are written into each logger file at the start of the file, after the version information.  Supports:
 	1.  `name_len`: Number of bytes to follow for the name string (uint32)
@@ -172,7 +163,7 @@ The packets included are:
     2. `config_string`: The JSON-format scales document (char x 'config_len')
 
 18. ID 17: RawIMU Data.  Some implementations of the WIBL logger contain an embedded 6-dof IMU.  This packet encapsulates a raw measurement from the IMU.  Note that this data may be scaled integers subject to scales from an ID16 (Sensor Scales) packet.  Contains:
-    1. `elapsed`: Elapsed time (milliseconds) on the logger at data capture (uint32)
+    1. `elapsed`: Elapsed time (microseconds) on the logger at data capture (uint64)
     2. `temp`: Scaled temperature of the IMU logger's chip (int16)
     3. `gx`: Scaled gyro rate about the x-axis (int16)
     4. `gy`: Scaled gyro rate about the y-axis (int16)
@@ -190,9 +181,16 @@ The packets included are:
     2.  `pgn_list`: JSON-formatted list of PGNs allowed (char x `pgn_len`).
 
 21. ID 20: NMEA2000 Binary Data.  For each NMEA2000 packet with a PGN in the configured list, write the binary representation of the packet to file.  Contains:
-    1.  `date`: packet days elapsed since 1970-01-01 (uint16)
-    2.  `timestamp`: packet seconds since midnight (double)
-    3.  `elapsed_time`: millisecond count since logger boot at packet reception (uint32)
-    4.  `pgn`: the PGN for the packet being serialised (uint32)
-    5.  `pkt_size`: size of the packet's binary representation (uint32)
-    6.  `pkt`: binary representation of the packet (uint8 x `pkt_size`)
+    1.  `elapsed_time`: microsecond count since logger boot at packet reception (uint64)
+    2.  `pgn`: the PGN for the packet being serialised (uint32)
+    3.  `pkt_size`: size of the packet's binary representation (uint32)
+    4.  `pkt`: binary representation of the packet (uint8 x `pkt_size`)
+
+22. ID 21: GNSS Raw Binary Data.  When recording GNSS data, the uBlox module provides raw observation data that the logger records one buffer at a time into the output stream so that they can be reconstructed later for post-processing.  Contents:
+    1.  `pkt_size`: size of the data packet being reported (uint32)
+    2.  `pkt`: binary representation of the packet (uint8 x `pkt_size`)
+
+23. ID 22: GNSS Time Reference.  This provides the UTC time generated by the GNSS module (converted to seconds since 1970-01-01/00:00:00 with a microseconds past the time -- typically zero) before the 1PPS event that happened at the given elapsed time (plus some interrupt latency).  Contents:
+    1.  `elapsed`: Elapsed time (microseconds) on the logger at 1PPS event (uint64)
+    2.  `seconds`: Seconds for UTC time corresponding to elapsed time at 1PPS event (uint32)
+    3.  `microseconds`: Microseconds for UTC time corresponding to elapsed time at 1PPS event (uint32)

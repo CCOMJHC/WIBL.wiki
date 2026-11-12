@@ -10,7 +10,8 @@ The firmware is given a formal version number, both as a tag in the repository, 
 
 Firmware | Commmand | Serialiser | NMEA0183 | NMEA2000 | IMU   |
 :------- | :------: | :--------: | :------: | :------: | :---: |
-1.7.0    | 1.4.1    | 1.4        | 1.1.0    | 1.2.0    | 1.0.0 |
+1.8.0    | 1.4.3    | 1.6        | 1.2.0    | 1.3.0    | 1.1.0 |
+1.7.0    | 1.4.2    | 1.5        | 1.1.0    | 1.2.0    | 1.0.0 |
 1.6.2    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
 1.6.1    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
 1.6.0    | 1.4.1    | 1.3        | 1.0.1    | 1.1.0    | 1.0.0 |
@@ -64,7 +65,7 @@ pip install .
 python espefuse.py -c auto -p DEV set_flash_voltage 3.3V
 ```
 
-where `DEV` is the device used to talk to the serial programmer for the module (e.g., `/dev/cu.usbserial-0001`).  If you're feeling brave, add `--do-not-confirm` to have the code burn the fuses automatically without checking for confirmation.  Note that burning the fuses is a one-time option: if this is not done correctly, you can end up with a bricked module.  Caution is warranted.
+where `DEV` is the device used to talk to the serial programmer for the module (e.g., `/dev/cu.usbserial-0001`).  If you're feeling brave, add `--do-not-confirm` to have the code burn the fuses automatically without checking for confirmation.  Note that burning the fuses is a one-time option: if this is not done correctly, __you can end up with a bricked module__.  Caution is warranted.
 
 At this stage, the logger is ready for operation.  It is useful to use the serial monitor in PlatformIO to watch the boot process, so you should start this before the final reboot.  Then link, and then remove, the wire on the "RESET" jumper to reboot the logger into operational mode.  On first boot, the logger will load the default (compiled in) configuration (see `LoggerFirmware/src/boot_config.json` and [below](#configuring-the-logger)), and should bring up the logger as an access point on SSID `wibl-config`, password `wibl-config-password` (which you should of course change).  At this stage, the [`Desktop GUI`](DestopUI) or [website](FirmwareWebsite) (preferred) can be used to further configure the logger (see [below](#configuring-the-logger) for more details).
 
@@ -99,11 +100,12 @@ The command interface above can also be used to set the parameters as required, 
     3. Optionally, you can set the name that the logger uses to respond to multicast DNS with the `mdns name` command.  The logger, once the WiFi interface starts, will appear to most modern browsers as `name.local`.
     4. Set the WiFi mode: `wireless accesspoint` (logger starts its own local network) or `wireless station` (logger attempts to join an existing network).
 3. Configure the web-server for start on boot `webserver on 20 5 5` or delayed `webserver off 20 5 5`.  The parameters are the station join algorithm configuration (see documentation for the [Desktop GUI](DesktopUI) for details).
-4. Configure loggers that should be running: `configure on logger-name`.  The WIBL hardware can optionally record NMEA0183 (`nmea0183`), NMEA2000 (`nmea2000`), and the motion sensor (`imu`); you should enable only the loggers required in order to save processing cycles and memory on the SD card.
+4. Configure loggers that should be running: `configure on logger-name`.  The WIBL hardware can optionally record NMEA0183 (`nmea0183`), NMEA2000 (`nmea2000`), motion sensor (`imu`), and GNSS sensor (`gnss`); you should enable only the loggers required in order to save processing cycles and memory on the SD card.
 5. Configure power monitoring `configure on power`.  This turns on power monitoring so that the system starts a shutdown sequence if the main power gets pulled.  If you're working with the logger using just the 5V power from the FTDI interface (e.g., to do firmware development), don't do this: it'll cause the logger to enter emergency shutdown on boot, which can only be resolved by re-flashing the firmware!
 6. Specify any algorithms to request on post-processing.  The logger can specify which algorithms need to be run (e.g., depth deduplication), and arbitrary parameters for those algorithms.  You can specify any required with `algorithm alg-name alg-params` and remove any current specified with `algorithm none`.
 7. Specify the metadata to store on the logger and report to the output file for post-processing.  The logger can store an arbitrary string for (typically JSON-formatted) metadata that gets passed into the output files and used in post-processing.  You can specify the string with `metadata arbitrary-string`.  Note that no CR/LF are allowed.
 8. If NMEA0183 data are being recorded, then you can limit which messages get accepted using the `accept message-id` command.  For example, to record only GGA messages, you'd say `accept GGA`.  Note that turning on accept for any message means that only the messages you specify get accepted; use `accept all` to revert to recording everything that comes across the network.
+9. If NMEA2000 data are being recorded, then you select which messages (PGNs) you want to record (as simple binary replicas of the received packets) using the `pgn number` command (where number is the decimal PGN you want to record).  Reset with `pgn clear` and record everything with `pgn all`.  Naturally, you should only record PGNs that you really need in order to preserve space on the SD card.
 
 You can, in theory, configure the auto-upload parameters, metadata, etc. from the command line, but that means hand-crafting JSON files and then typing them out; this isn't recommended.
 
@@ -113,6 +115,14 @@ The driver code in `main.cpp` implements setup for the components of the library
 
 The `setup()` code establishes the connection to the `Serial` port (at 115200 baud) and the instantiates a `logger::Manager` object to handle logging of all of the data from both data streams, a `nmea::N2000::Logger` object for the NMEA2000 interface, a `nmea::N0183::Logger` for the NMEA0183 interface, a `imu::Logger` object for the IMU, a `StatusLED` object to control the status LEDs, and a `SerialCommand` object to handle the command interface.  Instantiation for the NMEA2000, NMEA0183, and IMU loggers is conditional on the configuration parameters set by the user and stored in flash on the module.  Subsequent code brings up the NMEA2000 logger, establishing the device identifier from the `serial_number.cpp` module.  Instantiating the objects during `setup()` is unconventional (they are usually made global so that they can be readily accessed elsewhere in the code), but is required since some of the instantiation uses the `Serial` interface to report traffic, which cannot be done until the `Serial.begin()` call in `setup()`.
 
+# Timekeeping
+
+There is no requirement for a real-time clock in any particular hardware implementation, and the logging system doesn't require a real time to record data: a 64-bit hardware counter is configured using the `Timestamper` object (`src/timing.cpp`) to run at 1MHz so that the code can snap-shot an elapsed time since boot in pseudo-microseconds (i.e., something that approximates a microsecond, but might be different from time to time as the oscillator varies over time with temperature, electrical stability, etc.) as required, and records this with all packets being recorded, including packets with time information in them (e.g., NMEA2000 `SystemTime` or GNSS `UBX-TIM-TP`) so that in post-processing a correspondence between elapsed time and UTC time can be stablished, and used to interpolate timestamps for depths and positions.
+
+The `Timestamper` object can be used to generate elapsed time counts, but can also be used to generate a causal estimate of UTC if required using the `Timestamper::Translate()` method.  This capability is fed through a series of time sources, sub-classed from `timing::BaseTimeSource`, for any source of time information (the main driver sets these up for NMEA0183, NMEA2000 and GNSS modules if they are configured on for logging).  These sub-class objects are updated as data are received from the inputs, and are used in order of priority (`timing::SourcePriority`) to determine the current time when required.  `BaseTimeSource`-derivates can be introduced using the `Timestamper::RegisterSource()` method.
+
+Except for user-level reporting, there is no requirement for a UTC time to be generated when the logger is running.  However, it is convenient to make sure that the OS sense of time is kept up to date (`settimeofday()`) because this is used by `LittleFS` to set the timestamps for the log files being generated --- and they're always in 1980 unless you do this!  There is no automatic method for this, but calling `Timestamper::update_timeofday()` manages this process when new information is added about time (e.g., when a new time reference value is received by any of the component loggers).
+
 # NMEA2000 Logger Module
 
 The core of the NMEA2000 logger is implemented in `N2kLogger.cpp` (within namespace `nmea::N2000`), which provides a `Timestamp` object to record times of reception (synthesised from the elapsed time of the microcontroller since boot, and the real time provided by NMEA2000 SystemTime and GNSS packets), and a `Logger` class to handle messages received on the NMEA2000 bus, including serialising the packets recognised; data is written using the `logger::Manager` module passed on instantiation.  Timestamps are provisional, and are re-computed in post-processing when more information is available.
@@ -121,13 +131,7 @@ The core of the NMEA2000 logger is implemented in `N2kLogger.cpp` (within namesp
 
 The only NMEA2000 messages with an integral time reference are `SystemTime` and `GNSS`; all others need to have a timestamp synthesised for them.  Since the logger does not have a real-time clock (that's reliable and available), the only way to do that is to use the elapsed time for the microcontroller to act as a consistent (although not necessarily reliable) sense of time, and match this against the external (reliable) sense of time provided from the GNSS receiver in the system (through either message that has time).
 
-The `Timestamp` class is intended to provide a first-pass estimate of time by doing a causal estimate of time, while preserving the elapsed time markers so that a better estimate can be generated in post-processing.
-
-A single instance of the `Timestamp` class can be used to maintain a reference point for the last known real time information available (i.e., from a valid `SystemTime` or `GNSS` message); the sense of time can be updated when new messages arrive using the `Timestamp::Update()` method with the received date/time pair, and the Arduino `millis()` count for the time datum reception time.  (The code will automatically generate a `millis()` value if one is not given, but the latency in doing so is unknown.)
-
-Once the time reference is set, any number of `TimeDatum` objects can be generated using the `Timestamp::Now()` method, which establishes the current elapsed time at `TimeDatum` construction, and then computes a real time reference based on the difference between the `TimeDatum` elapsed time and that from the `Timestamp`s last known reference time.  The code in `Timestamp::Now()` checks for whether the elapsed time has looped over 0xFFFFFFFFUL (the maximum value) between the reference time and the current time, and if the difference between reference and current time has gone beyond a day, adjusting the time reference appropriately.  The raw elapsed time at `TimeDatum` construction is always preserved in the output.
-
-Methods are provided to convert both the `Timestamp` and `TimeDatum` into strings for printing in human-readable format.  A specialisation for interface of `TimeDatum` to the `serialisation.cpp` module is also provided.
+The module implements the `N2kTimeSource` sub-class of `timing::BaseTimeSource`, using the timing information from `SystemTime` if available, and `GNSS` if necessary.  The `GNSS` timing information is normally the time of validity of the measurement, rather than the time at which it is generated, so it's only used if either there has been no `SystemTime` observed, or if the last `SystemTime` was more than five seconds previously.
 
 ## Logger Mechanism
 
@@ -143,11 +147,23 @@ The core of the NMEA0183 logger is implemented in `N0183Logger.cpp` (within name
 
 ## Timestamp Mechanism
 
-If the system is running solely on NMEA0183, there is no reliable timestamp information.  The logger could potentially parse out the timestamps in the `$GPGGA` messages, or look for `$ZDA` messages, but parsing these and attempting to correct is unlikely to be either reliable or easy in real-time.  Therefore, the code simply records the system elapsed time for the starting `$` on each message, and reports this with the sentence when logged.  A full timestamp is computed in post-processing using this information and any timing packets in the file.  For full details, see `wibl-python/wibl/core/timestamping.py`.
+If the system is running solely on NMEA0183, there is no reliable timestamp information.  The logger could potentially parse out the timestamps in the `$GPGGA` messages, or look for `$ZDA` messages, but parsing these and attempting to correct is unlikely to be either reliable or easy in real-time.  Therefore, the code simply records the system elapsed time for the starting `$` on each message (in the `N1KTimeSource` implementation of `timing::BaseTimeSource`), and reports this with the sentence when logged.  A full timestamp is computed in post-processing using this information and any timing packets in the file.  For full details, see `wibl-python/wibl/core/timestamping.py`.
 
 ## Logger Mechanism
 
 The `Logger::ProcessMessages()` method encapsulates the code to drive the `MessageAssembler` objects for each channel, adding as many characters as are available on the input buffers on each channel into the messages being assembled on each call.  At the end of the processing, any fully assembled messages are pulled from each channel and logged using the `LogManager` object.  Verbose output of messages being logged can be turned on using the `verbose` command (see Command Interface below).
+
+# GNSS Logger Module
+
+The core of the GNSS logger is implemented in `GNSSLogger.cpp` (within namespace `gnss`), which interfaces with the uBlox F9P module to capture both raw binary data for post-processing (which is just written into the logger output in blocks as it arrives), and the translated real-time time (UBX-TIM-TP messages) and position-velocity-time (UBX-NAV-PVT messages) to give timestamp information (in conjunction with the 1PPS signal) and backup real-time positions, respectively.  The `Logger` object manages the interface, configuring the system for the appropriate messages, and provides the run-loop call to ensure that the interface is serviced.  Note, however, that some non-member functions are used since they have to be callbacks for the GNSS-support library, and cannot easily be members of the object.
+
+## Timestamp Mechanism
+
+The module implements `GNSSTimeSource`, derived from `timing::BaseTimeSource`, to provide information on the correspondence between elapsed time (in pseudo-microseconds) since boot (captured when the 1PPS indicator from the GNSS module triggers its ISR, `pps_isr`) and the UTC time given in the UBX-TIM-TP messages that are received _before_ the 1PPS signal.  Assuming that the GNSS module has locked on to a sufficient number of satellites, the 1PPS should be within less than a microsecond of atomic time.  The correspondence data is recorded in the output log file as a separate packet, and is the preferred source of timestamp information in post-processing.
+
+## Logger Mechanism
+
+The `Logger::TransferData()` method encapsulates code to transfer full buffers of binary data from the GNSS module, and calls the run-time loop code for the uBlox receiver to make sure that transfers are happening.  The most recent 1PPS correspondence is also captured if available, and is used to reset the FreeRTOS underlying sense of time, which ensures that timestamps for log files match UTC time (at least to within a second).  Callbacks are used for rececption of parsed GNSS data from the module support library.  For the UBX-TIM-TP message (upcoming UTC second), this is stored in the `GNSSTimeSource` until the 1PPS interrupt happens; the UBX-NAV-PVT message is used to construct a GNSS output packet (type `pkt_GNSS` with a talker ID of `0xFF`).
 
 # Last-Known-Good Data Metrics
 
@@ -232,9 +248,11 @@ ssid ap/station [*string*] | Set (with parameter) the WiFi adapter SSID to use; 
 status | Generate JSON-format current status information, including file count, IDs, and sizes
 steplog | Stop logging into the current data file, and start a new one.
 stop | Stop log file writer, and pause logger for safe power-off.
+time | Report the current UTC time (as well as this is known).
 transfer *number* | Transfer logfile *number* (only available over WiFi).
 uniqueid [*logger-name*] | Set the unique identifier reported for the logger.
-verbose on/off | Start/Stop reporting detailed debugging information for the reception of data packets.  This reports all packets received, whether they are either processed or ignored.
+upload on/off [options] | Set the upload server configuration parameters.
+verbose on/off *subsystem* | Start/Stop reporting detailed debugging information for the given subsystem.
 version | Report the logger's version information (as a string).
 webserver on/off *parameters* | Configure the webserver on/off and set station joining algorithm parameters
 wireless on/off/accesspoint/station | Turn on/off WiFi adapter, optionally setting up to be an access point (independent operation) or a station (join another network)
@@ -249,7 +267,7 @@ The `serialisation.cpp` module provides generic serialisation services for the l
 
 The `Serialisable` object manages a raw buffer for the data being assembled for serialisation, and will expand the buffer if required.  A hint as to the length can be specified on construction, however (default 255 bytes), which will significantly reduce the cost of serialisation is set appropriately - reallocating memory is very expensive.
 
-The serialisation module has an independent version number, which is written to each file as the first packet in addition to the logger version information, using packet ID 0.  This packet is always guaranteed to be 30-bytes long, written in format:
+The serialisation module has an independent version number, which is written to each file as the first packet in addition to the logger version information, using packet ID 0.  This packet is always guaranteed to be 36-bytes long, written in format:
 
 Variable | Offset | Length | Description
 :--------|:------:|:------:|:-----------
@@ -266,12 +284,15 @@ NMEA0183 Patch | 22 | 2 | NMEA0183 logger patch version.
 IMU Major | 24 | 2 | IMU logger major version.
 IMU Minor | 26 | 2 | IMU logger minor version.
 IMU Patch | 28 | 2 | IMU logger patch version.
+GNSS Major | 30 | 2 | IMU logger major version.
+GNSS Minor | 32 | 2 | IMU logger minor version.
+GNSS Patch | 34 | 2 | IMU logger patch version.
 
 so that it can always be read in the same way, independent of serialiser version.  The public interface to serialisation, `Serialiser::Process()`, rejects any attempt to write a packet with this ID; the private interface, `Serialiser::rawProcess()` does not do this check.  Users should therefore read the first packet to understand the version of serialiser and loggers that are being used, and then adapt reading appropriately.
 
 The serialisation module also writes a Metadata (ID 12) packet, followed by a Setup (18) packet, into the log file.  See the [binary data format](Binary-Data-Format) description for more details.
 
-To avoid undue complexity (and time), the file is always serialised in the endianness of the host microcontroller.  This can be automatically detected if required through the serialiser version packet, where the length word is always set to 22 bytes.
+To avoid undue complexity (and time), the file is always serialised in the endianness of the host microcontroller.  This can be automatically detected if required through the serialiser version packet, where the length word is always set to 36 bytes.
 
 # SD Card Interface
 
@@ -291,13 +312,16 @@ The Arduino Due standard library is used.  In the [reference implementation](Har
 
 # WiFi Support
 
-WiFi is required in order to transfer files on reasonable timescales.  The interface to this is implemented in `WiFiAdapter.cpp`, with object `WiFiAdapter` as base that can be specialised for the specific adapter being used.  Currently, only the built-in ESP32 adapter is implemented.  The `WiFiAdapterFactor::Create()` static method can be used to generate an appropriate adapter for the module in question.
+WiFi is required in order to transfer files on reasonable timescales.  The interface to this is implemented in `WiFiAdapter.cpp`, with object `WiFiAdapter` as base that can be specialised for the specific adapter being used.  Currently, only the built-in ESP32 adapter is implemented.  The `WiFiAdapterFactory::Create()` static method can be used to generate an appropriate adapter for the module in question.
 
 The `WiFiAdapter` object is intended to be instantiated early, but only starts doing anything useful after a call to `WiFiAdapter::Startup()` (which can be accessed via the `wireless on` command, or if the webserver is configured to start at boot time, `webserver on ...`), which initiates the WiFi access point, finds the address assigned to the module by the access point (generally self-assigned, since it is typically brought up in access point mode, rather than station mode, unless otherwise configured by the `wireless station` command).  The module then goes into server mode and starts a webserver that can be used to pass commands that can be interpreted by the `SerialCommand` object (above).
 
-The webserver listens on the standard port 80, and provides a number of endpoints that can be used to interact with the logger:
+The webserver (see [the firmware website documentation](FirmwareWebsite) for details) listens on the standard port 80.  Due to the single-threaded, single-client nature of the web server implementation, the implementation uses the `CommandStack` object to keep a FIFO queue of commands that have been sent to the server for execution through the `/command` endpoint, and assigns each a serial number ID that's passed back to the client for reference along with a 202 ACCEPTED status code; the client then polls the `/results` endpoint with this ID to find out if the command has generated its results.  This allows a sequence of commands to be passed at once, but since they'll always be executed in the order received, the associated results will still be generated in sequence (although they can be picked up in any order).
+
+The website provides a number of endpoints that can be used to interact with the logger:
 * `/heartbeat`.  This endpoint always returns 200 OK, with a body of the results of a "status" command, including system versions, current uptime, and the list of files currently on the logger, their sizes and MD5 hashes.
-* `/command`.  This accepts ASCII text for commands, as per the description above in `SerialCommand`, and caches them for execution.  The endpoint typically returns 200 OK, but can return a variety of status codes for non-existent services or other errors (this can be set by `WiFiAdapter::SetStatusCode()`).  The body of the response is assembled through `SerialCommand::EmitMessage()` calls, `SerialCommand::EmitJSON()`, or otherwise, and are stored by `WiFiAdapter::AddMessage()` or `WiFiAdapter::SetMessage()` until `WiFiAdapter::TransmitMessages()` is called, which completes the HTTP transaction.  Note that all normal responses are therefore JSON strings (`application/json`), although the `transfer` command returns binary data (`application/octet-stream`), and sets the `Digest` header to the MD5 digest of the file.
+* `/command`.  This accepts ASCII text for commands, as per the description above in `SerialCommand`, and caches them for execution.  The endpoint typically returns 202 ACCEPTED when the command is stacked for execution, along with the ID required to poll for the result (on the `/results` endpoint), but can return a variety of status codes for non-existent services or other errors (this can be set by `WiFiAdapter::SetStatusCode()`).  The body of the response is assembled through `SerialCommand::EmitMessage()` calls, `SerialCommand::EmitJSON()`, or otherwise, and are stored by `WiFiAdapter::AddMessage()` or `WiFiAdapter::SetMessage()` until `WiFiAdapter::TransmitMessages()` is called, which makes the result ready for pickup (these are written to the SD card in the `/results` directory with the ID number as filename until picked up).  Note that all normal responses are therefore JSON strings (`application/json`), although the `transfer` command returns binary data (`application/octet-stream`), and sets the `Digest` header to the MD5 digest of the file.
+* `/results`.  This accepts GET requests with an ID number as returned from `/command` to poll for the results of the command.  Responses with 200 OK if the result is ready (and the result), and 202 ACCEPTED if the result is still pending.
 * `/index.htm`.  This is a static website for a management interface for the logger, which uses a combination of HTML, CSS, and JavaScript to provide an equivalent to the [Desktop GUI](DesktopUI).  The implementation of the website, and how to configure it, is described [here](FirmwareWebsite).
 * `/logs`.  This is a static website that exposes the log directory of the SD card attached to the logger, which is used to allow for simple data transfer to a browser using the browser's normal file transfer mechanism.  URLs for the files are provided either using the `status` keyword (embedded in the JSON returned) or linked through the status page in the [firmware website](FirmwareWebsite).
 * `/archive`.  The logger can download all of the extant log files as a single TAR/GZip archive object, which is streamed directly to the browser on the fly.  Sending a GET request to this endpoint returns an HTTP/1.1 chunked message with contents the TAR/GZip file, for which most browsers should automatically provide a "Save As" dialogue box, allowing the user to save to local storage (the suggested filename is the logger's unique identifier).  Note that the current contents of the log file directory are sent, so any obsolete files in there (e.g., catalogue and configuration information generated by the `snapshot` command) are sent.  If it's important to get the most recent information, use the `snapshot archive` command before sending the GET request to ensure the contents are up to date.
