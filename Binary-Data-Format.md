@@ -30,9 +30,9 @@ Each packet contains an elapsed time count (i.e., number of ticks since logger b
 The packets included are:
 
 1.  ID 0: Serialiser Version.  This packet is automatically written into each data file as the first packet, so that the reader can switch behaviours to support version differences.  Supports:
-    1.  `elapsed`: microsecond count since logger boot at packet generation (uint64)
-    2.  `major`: serialiser major version (uint16)
-    3.  `minor`: serialiser minor version (uint16)
+    1.  `major`: serialiser major version (uint16)
+    2.  `minor`: serialiser minor version (uint16)
+    3.  `elapsed`: microsecond count since logger boot at packet generation (uint64)
     4.  `n2000_major`: Major version information for the NMEA2000 writer (uint16)
     5.  `n2000_minor`: Minor version information for the NMEA2000 writer (uint16)
     6.  `n2000_patch`: Patch/Build version information for the NMEA2000 writer (uint16)
@@ -45,6 +45,8 @@ The packets included are:
     13.  `gnss_major`: Major version information for the GNSS writer (uint16)
     14.  `gnss_minor`: Minor version information for the GNSS writer (uint16)
     15.  `gnss_major`: Patch/Build version information for the GNSS writer (uint16)
+
+**Note:** The elapsed time count appears after the major/minor version for the serialiser here so that the head of the packet is compatible with previous versions of the file format, letting the auto-identification code to find the file version uniformly.
 
 2.  ID 1: System Time.  This is the GNSS-based time (hopefully) at the source (data types for `data_source` lookup are [here](Library-Types)).  Supports:
     1.  `date`: packet days elapsed since 1970-01-01 (uint16)
