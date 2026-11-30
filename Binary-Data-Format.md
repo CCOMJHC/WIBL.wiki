@@ -127,7 +127,8 @@ The packets included are:
 
 11.  ID 10: NMEA0183 serial data.  This is used for any string received on the NMEA0183 buses, which are not interpreted.  Supports:
     1.  `elapsed`: microsecond count since logger boot at packet reception (uint64)
-    2.  `payload`: NMEA0183 ASCII string, including CRC and single LF at the end (uint8)
+    2.  `channel`: input channel on which data was recorded (uint8)
+    3.  `payload`: NMEA0183 ASCII string, including CRC and single LF at the end (uint8)
 
 12.  ID 11: Motion sensor data.  This is used to log information from an MPU-6050 embedded on the logger board, raw off the sensor.  No processing has been done to the data.  Supports:
 	1.  `elapsed`: millisecond count since logger boot at packet construction (uint32)
